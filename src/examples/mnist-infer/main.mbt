@@ -4,21 +4,23 @@ fn mnist_path(base : String, name : String) -> String {
 }
 
 ///|
+#derive(Show, Eq)
 enum InferBackend {
   Cpu
   Gpu
   Auto
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 struct InferArgs {
   weights_path : String
-  limit : Int?
-  batch_size : Int
+  limit : Int32?
+  batch_size : Int32
   json : Bool
   backend : InferBackend
   bench : Bool
-} derive(Show, Eq)
+}
 
 ///|
 fn infer_args_default() -> InferArgs {
@@ -75,8 +77,8 @@ fn print_usage(program : String) -> Unit {
 }
 
 ///|
-fn parse_limit(value : String) -> Result[Int, String] {
-  let parsed = try? @string.parse_int(value)
+fn parse_limit(value : String) -> Result[Int32, String] {
+  let parsed = Ok(@string.parse_int(value)) catch { error => Err(error) }
   match parsed {
     Ok(v) => if v > 0 { Ok(v) } else { Err("limit must be > 0") }
     Err(err) => Err("invalid limit: " + err.to_string())
@@ -84,8 +86,8 @@ fn parse_limit(value : String) -> Result[Int, String] {
 }
 
 ///|
-fn parse_batch(value : String) -> Result[Int, String] {
-  let parsed = try? @string.parse_int(value)
+fn parse_batch(value : String) -> Result[Int32, String] {
+  let parsed = Ok(@string.parse_int(value)) catch { error => Err(error) }
   match parsed {
     Ok(v) => if v > 0 { Ok(v) } else { Err("batch must be > 0") }
     Err(err) => Err("invalid batch: " + err.to_string())
@@ -213,7 +215,7 @@ fn parse_args(args : Array[String]) -> Result[InferArgs, String] {
     }
     return Err("unknown option: " + arg)
   }
-  Ok({ weights_path, limit, batch_size, json, backend, bench })
+  Ok({ weights_path, limit, batch_size, json, backend, bench, })
 }
 
 ///|
@@ -226,7 +228,7 @@ fn wgpu_error_to_string(err : @wgpu.WgpuError) -> String {
 }
 
 ///|
-fn read_u32_le(bytes : Bytes, offset : Int) -> UInt {
+fn read_u32_le(bytes : Bytes, offset : Int32) -> UInt32 {
   for j = 0, acc = Default::default()
       j < 4
       j = j + 1, acc = acc | (bytes[offset + j].to_uint() << (j * 8)) {
@@ -237,29 +239,33 @@ fn read_u32_le(bytes : Bytes, offset : Int) -> UInt {
 }
 
 ///|
-fn read_f32_le(bytes : Bytes, offset : Int) -> Float {
+fn read_f32_le(bytes : Bytes, offset : Int32) -> Float {
   let bits = read_u32_le(bytes, offset)
   Float::reinterpret_from_uint(bits)
 }
 
 ///|
-fn labels_to_bytes(labels : Array[Int], start : Int, batch_size : Int) -> Bytes {
+fn labels_to_bytes(
+  labels : Array[Int32],
+  start : Int32,
+  batch_size : Int32,
+) -> Bytes {
   Bytes::makei(batch_size * 4, fn(idx) {
     let i = idx / 4
     let j = idx % 4
     let label = labels[start + i]
-    let bits = Int::reinterpret_as_uint(label)
+    let bits = Int32::reinterpret_as_uint(label)
     (bits >> (j * 8)).to_byte()
   })
 }
 
 ///|
-fn slice_bytes(bytes : Bytes, start : Int, len : Int) -> Bytes {
+fn slice_bytes(bytes : Bytes, start : Int32, len : Int32) -> Bytes {
   bytes[start:start + len].to_bytes()
 }
 
 ///|
-fn argmax_logits(logits : Array[Float], offset : Int, size : Int) -> Int {
+fn argmax_logits(logits : Array[Float], offset : Int32, size : Int32) -> Int32 {
   let mut best = 0
   let mut best_val = logits[offset]
   for k = 1; k < size; k = k + 1 {
@@ -276,7 +282,7 @@ fn argmax_logits(logits : Array[Float], offset : Int, size : Int) -> Int {
 fn make_input_batch(
   spec : @nn.MlpSpec,
   dataset : @nn.MlpDataset,
-  start : Int,
+  start : Int32,
 ) -> Array[Float] {
   let total = spec.input_size * spec.batch_size
   let out = Array::make(total, Float::from_int(0))
@@ -290,9 +296,9 @@ fn make_input_batch(
 ///|
 fn make_labels_slice(
   dataset : @nn.MlpDataset,
-  start : Int,
-  count : Int,
-) -> Array[Int] {
+  start : Int32,
+  count : Int32,
+) -> Array[Int32] {
   let out = Array::make(count, 0)
   for i = 0; i < count; i = i + 1 {
     out[i] = dataset.labels[start + i]
@@ -303,8 +309,8 @@ fn make_labels_slice(
 ///|
 fn make_dataset_slice(
   dataset : @nn.MlpDataset,
-  start : Int,
-  count : Int,
+  start : Int32,
+  count : Int32,
 ) -> Result[@nn.MlpDataset, String] {
   if count <= 0 {
     return Err("slice count must be > 0".to_string())
@@ -991,7 +997,7 @@ fn print_eval_config(
   dataset : @nn.MlpDataset,
   spec : @nn.MlpSpec,
   backend : InferBackend,
-  remainder : Int,
+  remainder : Int32,
   remainder_backend : String,
 ) -> Unit {
   let limit_text = match cfg.limit {
@@ -1110,7 +1116,7 @@ async fn run_eval(
     Cpu => {
       let cpu_result = cpu_eval(spec, params, dataset)
       match cpu_result {
-        Ok(m) => Ok({ backend: Cpu, metrics: m })
+        Ok(m) => Ok({ backend: Cpu, metrics: m, })
         Err(err) => Err(err)
       }
     }
@@ -1120,7 +1126,7 @@ async fn run_eval(
       }
       let gpu_result = gpu_eval(spec, dataset, weights_bytes, params)
       match gpu_result {
-        Ok(m) => Ok({ backend: Gpu, metrics: m })
+        Ok(m) => Ok({ backend: Gpu, metrics: m, })
         Err(err) => Err(err)
       }
     }
@@ -1128,7 +1134,7 @@ async fn run_eval(
       if @wgpu.is_supported() {
         let gpu_result = gpu_eval(spec, dataset, weights_bytes, params)
         match gpu_result {
-          Ok(m) => return Ok({ backend: Gpu, metrics: m })
+          Ok(m) => return Ok({ backend: Gpu, metrics: m, })
           Err(err) => {
             print_warn_line(json, "gpu eval error: " + err)
             print_warn_line(json, "fallback to cpu")
@@ -1137,7 +1143,7 @@ async fn run_eval(
       }
       let cpu_result = cpu_eval(spec, params, dataset)
       match cpu_result {
-        Ok(m) => Ok({ backend: Cpu, metrics: m })
+        Ok(m) => Ok({ backend: Cpu, metrics: m, })
         Err(err) => Err(err)
       }
     }
@@ -1168,7 +1174,9 @@ async fn infer_main() -> Unit {
   }
   let base = "data/mnist"
   let weights_path = cfg.weights_path
-  let exists_result : Result[Bool, Error] = try? @afs.exists(weights_path)
+  let exists_result : Result[Bool, Error] = Ok(@afs.exists(weights_path)) catch {
+    error => Err(error)
+  }
   match exists_result {
     Ok(true) => ()
     Ok(false) => {
@@ -1213,7 +1221,9 @@ async fn infer_main() -> Unit {
       return
     }
   }
-  let data_result = try? @afs.read_file(weights_path)
+  let data_result = Ok(@afs.read_file(weights_path)) catch {
+    error => Err(error)
+  }
   let data = match data_result {
     Ok(d) => d
     Err(err) => {

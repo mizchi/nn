@@ -1,8 +1,12 @@
 ///|
+#derive(Show, Eq)
 pub enum MlpError {
   InvalidSpec(String)
   InvalidShape(String)
-} derive(Show, Eq)
+}
+
+///|
+pub extend MlpError with Show::{to_string}
 
 ///|
 pub fn mlp_error_invalid_spec(message : String) -> MlpError {
@@ -15,21 +19,22 @@ pub fn mlp_error_invalid_shape(message : String) -> MlpError {
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpSpec {
-  input_size : Int
-  hidden_size : Int
-  output_size : Int
-  batch_size : Int
-} derive(Show, Eq)
+  input_size : Int32
+  hidden_size : Int32
+  output_size : Int32
+  batch_size : Int32
+}
 
 ///|
 pub fn mlp_spec_new(
-  input_size : Int,
-  hidden_size : Int,
-  output_size : Int,
-  batch_size : Int,
+  input_size : Int32,
+  hidden_size : Int32,
+  output_size : Int32,
+  batch_size : Int32,
 ) -> Result[MlpSpec, MlpError] {
-  let spec = { input_size, hidden_size, output_size, batch_size }
+  let spec = { input_size, hidden_size, output_size, batch_size, }
   mlp_validate_spec(spec).map(fn(_) { spec })
 }
 
@@ -49,20 +54,22 @@ pub fn mlp_validate_spec(spec : MlpSpec) -> Result[Unit, MlpError] {
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpParams {
   weight1 : Array[Float]
   bias1 : Array[Float]
   weight2 : Array[Float]
   bias2 : Array[Float]
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 pub enum MlpInitPolicy {
   Zeros
   Deterministic
   XavierUniform
   HeUniform
-} derive(Show, Eq)
+}
 
 ///|
 pub let mlp_init_policy_zeros : MlpInitPolicy = Zeros
@@ -79,8 +86,8 @@ pub let mlp_init_policy_he_uniform : MlpInitPolicy = HeUniform
 ///|
 fn expect_length(
   name : String,
-  actual : Int,
-  expected : Int,
+  actual : Int32,
+  expected : Int32,
 ) -> Result[Unit, MlpError] {
   if actual == expected {
     Ok(())
@@ -112,65 +119,66 @@ pub fn mlp_params_new(
   weight2 : Array[Float],
   bias2 : Array[Float],
 ) -> Result[MlpParams, MlpError] {
-  let params = { weight1, bias1, weight2, bias2 }
+  let params = { weight1, bias1, weight2, bias2, }
   mlp_validate_spec(spec).bind(fn(_) {
     mlp_validate_params(spec, params).map(fn(_) { params })
   })
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpBufferPlan {
-  input_bytes : Int
-  hidden_bytes : Int
-  output_bytes : Int
-  weight1_bytes : Int
-  bias1_bytes : Int
-  weight2_bytes : Int
-  bias2_bytes : Int
-} derive(Show, Eq)
+  input_bytes : Int32
+  hidden_bytes : Int32
+  output_bytes : Int32
+  weight1_bytes : Int32
+  bias1_bytes : Int32
+  weight2_bytes : Int32
+  bias2_bytes : Int32
+}
 
 ///|
-fn bytes_for_f32(count : Int) -> Int {
+fn bytes_for_f32(count : Int32) -> Int32 {
   count * 4
 }
 
 ///|
-fn bytes_for_u32(count : Int) -> Int {
+fn bytes_for_u32(count : Int32) -> Int32 {
   count * 4
 }
 
 ///|
-fn elements_input(spec : MlpSpec) -> Int {
+fn elements_input(spec : MlpSpec) -> Int32 {
   spec.batch_size * spec.input_size
 }
 
 ///|
-pub fn elements_hidden(spec : MlpSpec) -> Int {
+pub fn elements_hidden(spec : MlpSpec) -> Int32 {
   spec.batch_size * spec.hidden_size
 }
 
 ///|
-pub fn elements_output(spec : MlpSpec) -> Int {
+pub fn elements_output(spec : MlpSpec) -> Int32 {
   spec.batch_size * spec.output_size
 }
 
 ///|
-fn elements_weight1(spec : MlpSpec) -> Int {
+fn elements_weight1(spec : MlpSpec) -> Int32 {
   spec.input_size * spec.hidden_size
 }
 
 ///|
-fn elements_bias1(spec : MlpSpec) -> Int {
+fn elements_bias1(spec : MlpSpec) -> Int32 {
   spec.hidden_size
 }
 
 ///|
-fn elements_weight2(spec : MlpSpec) -> Int {
+fn elements_weight2(spec : MlpSpec) -> Int32 {
   spec.hidden_size * spec.output_size
 }
 
 ///|
-fn elements_bias2(spec : MlpSpec) -> Int {
+fn elements_bias2(spec : MlpSpec) -> Int32 {
   spec.output_size
 }
 
@@ -190,25 +198,27 @@ pub fn mlp_plan_buffers(spec : MlpSpec) -> Result[MlpBufferPlan, MlpError] {
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpLossBufferPlan {
-  labels_bytes : Int
-  loss_bytes : Int
-  probs_bytes : Int
-  loss_sum_bytes : Int
-  correct_bytes : Int
-  correct_sum_bytes : Int
-  epoch_loss_bytes : Int
-  epoch_correct_bytes : Int
-  epoch_seen_bytes : Int
-} derive(Show, Eq)
+  labels_bytes : Int32
+  loss_bytes : Int32
+  probs_bytes : Int32
+  loss_sum_bytes : Int32
+  correct_bytes : Int32
+  correct_sum_bytes : Int32
+  epoch_loss_bytes : Int32
+  epoch_correct_bytes : Int32
+  epoch_seen_bytes : Int32
+}
 
 ///|
+#derive(Show, Eq)
 pub struct MlpDatasetBufferPlan {
-  dataset_input_bytes : Int
-  dataset_label_bytes : Int
-  indices_bytes : Int
-  shuffle_params_bytes : Int
-} derive(Show, Eq)
+  dataset_input_bytes : Int32
+  dataset_label_bytes : Int32
+  indices_bytes : Int32
+  shuffle_params_bytes : Int32
+}
 
 ///|
 pub fn mlp_plan_loss_buffers(
@@ -232,7 +242,7 @@ pub fn mlp_plan_loss_buffers(
 ///|
 pub fn mlp_plan_loss_buffers_for_dataset(
   spec : MlpSpec,
-  dataset_count : Int,
+  dataset_count : Int32,
 ) -> Result[MlpLossBufferPlan, MlpError] {
   if dataset_count <= 0 {
     return Err(InvalidSpec("dataset_count must be > 0"))
@@ -255,7 +265,7 @@ pub fn mlp_plan_loss_buffers_for_dataset(
 ///|
 pub fn mlp_plan_dataset_buffers(
   spec : MlpSpec,
-  dataset_count : Int,
+  dataset_count : Int32,
 ) -> Result[MlpDatasetBufferPlan, MlpError] {
   if dataset_count <= 0 {
     return Err(InvalidSpec("dataset_count must be > 0"))
@@ -271,6 +281,7 @@ pub fn mlp_plan_dataset_buffers(
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpResourcePlan {
   input : @wgpu.BufferDescriptor
   hidden : @wgpu.BufferDescriptor
@@ -279,7 +290,7 @@ pub struct MlpResourcePlan {
   bias1 : @wgpu.BufferDescriptor
   weight2 : @wgpu.BufferDescriptor
   bias2 : @wgpu.BufferDescriptor
-} derive(Show, Eq)
+}
 
 ///|
 fn buffer_usage_storage_upload() -> @wgpu.BufferUsage {
@@ -296,7 +307,7 @@ fn buffer_usage_storage_readback() -> @wgpu.BufferUsage {
 
 ///|
 fn buffer_desc(
-  size : Int,
+  size : Int32,
   usage : @wgpu.BufferUsage,
   label : String,
 ) -> @wgpu.BufferDescriptor {
@@ -321,6 +332,7 @@ pub fn mlp_plan_resources(spec : MlpSpec) -> Result[MlpResourcePlan, MlpError] {
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpLossResourcePlan {
   labels : @wgpu.BufferDescriptor
   loss : @wgpu.BufferDescriptor
@@ -331,7 +343,7 @@ pub struct MlpLossResourcePlan {
   epoch_loss : @wgpu.BufferDescriptor
   epoch_correct : @wgpu.BufferDescriptor
   epoch_seen : @wgpu.BufferDescriptor
-} derive(Show, Eq)
+}
 
 ///|
 pub fn mlp_plan_loss_resources(
@@ -366,7 +378,7 @@ pub fn mlp_plan_loss_resources(
 ///|
 pub fn mlp_plan_loss_resources_for_dataset(
   spec : MlpSpec,
-  dataset_count : Int,
+  dataset_count : Int32,
 ) -> Result[MlpLossResourcePlan, MlpError] {
   mlp_plan_loss_buffers_for_dataset(spec, dataset_count).map(fn(plan) {
     let upload = buffer_usage_storage_upload()
@@ -403,19 +415,19 @@ pub fn mlp_validate_input(
 }
 
 ///|
-fn init_value(index : Int, seed : Int) -> Float {
+fn init_value(index : Int32, seed : Int32) -> Float {
   let raw = (index + seed) % 23
   let centered = raw - 11
   Float::from_int(centered) / Float::from_int(10)
 }
 
 ///|
-fn init_array(len : Int, seed : Int, offset : Int) -> Array[Float] {
+fn init_array(len : Int32, seed : Int32, offset : Int32) -> Array[Float] {
   Array::makei(len, fn(i) { init_value(i + offset, seed) })
 }
 
 ///|
-fn init_unit(index : Int, seed : Int) -> Float {
+fn init_unit(index : Int32, seed : Int32) -> Float {
   let raw = (index + seed) % 23
   let centered = raw - 11
   Float::from_int(centered) / Float::from_int(11)
@@ -423,34 +435,34 @@ fn init_unit(index : Int, seed : Int) -> Float {
 
 ///|
 fn init_scaled(
-  len : Int,
-  seed : Int,
-  offset : Int,
+  len : Int32,
+  seed : Int32,
+  offset : Int32,
   scale : Float,
 ) -> Array[Float] {
   Array::makei(len, fn(i) { init_unit(i + offset, seed) * scale })
 }
 
 ///|
-fn zeros_array(len : Int) -> Array[Float] {
+fn zeros_array(len : Int32) -> Array[Float] {
   Array::make(len, Float::from_int(0))
 }
 
 ///|
-fn xavier_scale(fan_in : Int, fan_out : Int) -> Float {
+fn xavier_scale(fan_in : Int32, fan_out : Int32) -> Float {
   let denom = Float::from_int(fan_in) + Float::from_int(fan_out)
   Float::sqrt(Float::from_int(6) / denom)
 }
 
 ///|
-fn he_scale(fan_in : Int) -> Float {
+fn he_scale(fan_in : Int32) -> Float {
   Float::sqrt(Float::from_int(6) / Float::from_int(fan_in))
 }
 
 ///|
 pub fn mlp_init_params(
   spec : MlpSpec,
-  seed : Int,
+  seed : Int32,
 ) -> Result[MlpParams, MlpError] {
   mlp_init_params_with_policy(spec, seed, Deterministic)
 }
@@ -458,7 +470,7 @@ pub fn mlp_init_params(
 ///|
 pub fn mlp_init_params_with_policy(
   spec : MlpSpec,
-  seed : Int,
+  seed : Int32,
   policy : MlpInitPolicy,
 ) -> Result[MlpParams, MlpError] {
   mlp_validate_spec(spec).bind(fn(_) {
@@ -502,8 +514,8 @@ pub fn mlp_init_params_with_policy(
 ///|
 fn expect_bytes_length(
   name : String,
-  actual : Int,
-  expected : Int,
+  actual : Int32,
+  expected : Int32,
 ) -> Result[Unit, MlpError] {
   if actual == expected {
     Ok(())
@@ -513,7 +525,7 @@ fn expect_bytes_length(
 }
 
 ///|
-fn read_u32_le(bytes : Bytes, offset : Int) -> UInt {
+fn read_u32_le(bytes : Bytes, offset : Int32) -> UInt32 {
   for j = 0, acc = Default::default()
       j < 4
       j = j + 1, acc = acc | (bytes[offset + j].to_uint() << (j * 8)) {
@@ -524,7 +536,7 @@ fn read_u32_le(bytes : Bytes, offset : Int) -> UInt {
 }
 
 ///|
-fn bytes_to_floats(bytes : Bytes, count : Int) -> Array[Float] {
+fn bytes_to_floats(bytes : Bytes, count : Int32) -> Array[Float] {
   Array::makei(count, fn(i) {
     let bits = read_u32_le(bytes, i * 4)
     Float::reinterpret_from_uint(bits)
@@ -534,8 +546,8 @@ fn bytes_to_floats(bytes : Bytes, count : Int) -> Array[Float] {
 ///|
 fn bytes_to_floats_from(
   bytes : Bytes,
-  offset : Int,
-  count : Int,
+  offset : Int32,
+  count : Int32,
 ) -> Array[Float] {
   Array::makei(count, fn(i) {
     let bits = read_u32_le(bytes, offset + i * 4)
@@ -574,7 +586,10 @@ pub fn mlp_input_bytes_to_array(
 }
 
 ///|
-fn expect_output_length(spec : MlpSpec, actual : Int) -> Result[Unit, MlpError] {
+fn expect_output_length(
+  spec : MlpSpec,
+  actual : Int32,
+) -> Result[Unit, MlpError] {
   let expected = elements_output(spec)
   if actual == expected {
     Ok(())
@@ -607,7 +622,7 @@ pub fn mlp_output_bytes_to_array(
 }
 
 ///|
-pub fn mlp_params_bytes_length(spec : MlpSpec) -> Result[Int, MlpError] {
+pub fn mlp_params_bytes_length(spec : MlpSpec) -> Result[Int32, MlpError] {
   mlp_validate_spec(spec).map(fn(_) {
     let total = elements_weight1(spec) +
       elements_bias1(spec) +
@@ -674,19 +689,20 @@ pub fn mlp_params_from_bytes(
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpDispatchPlan {
-  workgroup_size : Int
-  layer1_dispatch_x : Int
-  layer2_dispatch_x : Int
-} derive(Show, Eq)
+  workgroup_size : Int32
+  layer1_dispatch_x : Int32
+  layer2_dispatch_x : Int32
+}
 
 ///|
-fn ceil_div(n : Int, d : Int) -> Int {
+fn ceil_div(n : Int32, d : Int32) -> Int32 {
   (n + d - 1) / d
 }
 
 ///|
-fn workgroup_tile_dim(workgroup_size : Int) -> Result[Int, MlpError] {
+fn workgroup_tile_dim(workgroup_size : Int32) -> Result[Int32, MlpError] {
   if workgroup_size <= 0 {
     return Err(InvalidSpec("workgroup_size must be > 0"))
   }
@@ -702,7 +718,7 @@ fn workgroup_tile_dim(workgroup_size : Int) -> Result[Int, MlpError] {
 }
 
 ///|
-fn tiles_for(rows : Int, cols : Int, tile_dim : Int) -> Int {
+fn tiles_for(rows : Int32, cols : Int32, tile_dim : Int32) -> Int32 {
   if tile_dim <= 0 {
     0
   } else {
@@ -713,7 +729,7 @@ fn tiles_for(rows : Int, cols : Int, tile_dim : Int) -> Int {
 ///|
 pub fn mlp_dispatch_plan(
   spec : MlpSpec,
-  workgroup_size : Int,
+  workgroup_size : Int32,
 ) -> Result[MlpDispatchPlan, MlpError] {
   if workgroup_size <= 0 {
     Err(InvalidSpec("workgroup_size must be > 0"))
@@ -741,8 +757,8 @@ pub fn mlp_dispatch_plan(
 ///|
 pub fn mlp_loss_dispatch_x(
   spec : MlpSpec,
-  workgroup_size : Int,
-) -> Result[Int, MlpError] {
+  workgroup_size : Int32,
+) -> Result[Int32, MlpError] {
   if workgroup_size <= 0 {
     Err(InvalidSpec("workgroup_size must be > 0"))
   } else {
@@ -755,8 +771,8 @@ pub fn mlp_loss_dispatch_x(
 ///|
 pub fn mlp_loss_reduce_dispatch_x(
   spec : MlpSpec,
-  workgroup_size : Int,
-) -> Result[Int, MlpError] {
+  workgroup_size : Int32,
+) -> Result[Int32, MlpError] {
   if workgroup_size <= 0 {
     Err(InvalidSpec("workgroup_size must be > 0"))
   } else {
@@ -765,19 +781,20 @@ pub fn mlp_loss_reduce_dispatch_x(
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpTrainDispatchPlan {
-  workgroup_size : Int
-  compute_dh_dispatch_x : Int
-  grad_update_w1_dispatch_x : Int
-  grad_update_b1_dispatch_x : Int
-  grad_update_w2_dispatch_x : Int
-  grad_update_b2_dispatch_x : Int
-} derive(Show, Eq)
+  workgroup_size : Int32
+  compute_dh_dispatch_x : Int32
+  grad_update_w1_dispatch_x : Int32
+  grad_update_b1_dispatch_x : Int32
+  grad_update_w2_dispatch_x : Int32
+  grad_update_b2_dispatch_x : Int32
+}
 
 ///|
 pub fn mlp_train_dispatch_plan(
   spec : MlpSpec,
-  workgroup_size : Int,
+  workgroup_size : Int32,
 ) -> Result[MlpTrainDispatchPlan, MlpError] {
   if workgroup_size <= 0 {
     Err(InvalidSpec("workgroup_size must be > 0"))
@@ -809,12 +826,16 @@ pub fn mlp_train_dispatch_plan(
 }
 
 ///|
-fn u32_lit(value : Int) -> String {
+fn u32_lit(value : Int32) -> String {
   value.to_string() + "u"
 }
 
 ///|
-fn wgsl_layer1(spec : MlpSpec, workgroup_size : Int, tile_dim : Int) -> String {
+fn wgsl_layer1(
+  spec : MlpSpec,
+  workgroup_size : Int32,
+  tile_dim : Int32,
+) -> String {
   let input = u32_lit(spec.input_size)
   let hidden = u32_lit(spec.hidden_size)
   let batch = u32_lit(spec.batch_size)
@@ -892,7 +913,11 @@ fn wgsl_layer1(spec : MlpSpec, workgroup_size : Int, tile_dim : Int) -> String {
 }
 
 ///|
-fn wgsl_layer2(spec : MlpSpec, workgroup_size : Int, tile_dim : Int) -> String {
+fn wgsl_layer2(
+  spec : MlpSpec,
+  workgroup_size : Int32,
+  tile_dim : Int32,
+) -> String {
   let hidden = u32_lit(spec.hidden_size)
   let output = u32_lit(spec.output_size)
   let batch = u32_lit(spec.batch_size)
@@ -967,7 +992,7 @@ fn wgsl_layer2(spec : MlpSpec, workgroup_size : Int, tile_dim : Int) -> String {
 }
 
 ///|
-fn wgsl_loss(spec : MlpSpec, workgroup_size : Int) -> String {
+fn wgsl_loss(spec : MlpSpec, workgroup_size : Int32) -> String {
   let output = u32_lit(spec.output_size)
   let batch = u32_lit(spec.batch_size)
   let workgroup = workgroup_size.to_string()
@@ -1015,7 +1040,7 @@ fn wgsl_loss(spec : MlpSpec, workgroup_size : Int) -> String {
 }
 
 ///|
-fn wgsl_layer2_loss(spec : MlpSpec, workgroup_size : Int) -> String {
+fn wgsl_layer2_loss(spec : MlpSpec, workgroup_size : Int32) -> String {
   let hidden = u32_lit(spec.hidden_size)
   let output = u32_lit(spec.output_size)
   let batch = u32_lit(spec.batch_size)
@@ -1079,7 +1104,7 @@ fn wgsl_layer2_loss(spec : MlpSpec, workgroup_size : Int) -> String {
 }
 
 ///|
-fn wgsl_loss_reduce(spec : MlpSpec, workgroup_size : Int) -> String {
+fn wgsl_loss_reduce(spec : MlpSpec, workgroup_size : Int32) -> String {
   let batch = u32_lit(spec.batch_size)
   let workgroup = workgroup_size.to_string()
   let workgroup_u = u32_lit(workgroup_size)
@@ -1118,7 +1143,7 @@ fn wgsl_loss_reduce(spec : MlpSpec, workgroup_size : Int) -> String {
 }
 
 ///|
-fn wgsl_loss_epoch_reduce(spec : MlpSpec, workgroup_size : Int) -> String {
+fn wgsl_loss_epoch_reduce(spec : MlpSpec, workgroup_size : Int32) -> String {
   let batch = u32_lit(spec.batch_size)
   let workgroup = workgroup_size.to_string()
   let workgroup_u = u32_lit(workgroup_size)
@@ -1177,8 +1202,8 @@ fn wgsl_loss_epoch_reduce(spec : MlpSpec, workgroup_size : Int) -> String {
 ///|
 fn wgsl_grad_update_w2(
   spec : MlpSpec,
-  workgroup_size : Int,
-  tile_dim : Int,
+  workgroup_size : Int32,
+  tile_dim : Int32,
 ) -> String {
   let hidden = u32_lit(spec.hidden_size)
   let output = u32_lit(spec.output_size)
@@ -1253,7 +1278,7 @@ fn wgsl_grad_update_w2(
 }
 
 ///|
-fn wgsl_grad_update_b2(spec : MlpSpec, workgroup_size : Int) -> String {
+fn wgsl_grad_update_b2(spec : MlpSpec, workgroup_size : Int32) -> String {
   let output = u32_lit(spec.output_size)
   let batch = u32_lit(spec.batch_size)
   let workgroup = workgroup_size.to_string()
@@ -1279,7 +1304,7 @@ fn wgsl_grad_update_b2(spec : MlpSpec, workgroup_size : Int) -> String {
 }
 
 ///|
-fn wgsl_compute_dh(spec : MlpSpec, workgroup_size : Int) -> String {
+fn wgsl_compute_dh(spec : MlpSpec, workgroup_size : Int32) -> String {
   let hidden = u32_lit(spec.hidden_size)
   let output = u32_lit(spec.output_size)
   let batch = u32_lit(spec.batch_size)
@@ -1318,8 +1343,8 @@ fn wgsl_compute_dh(spec : MlpSpec, workgroup_size : Int) -> String {
 ///|
 fn wgsl_grad_update_w1(
   spec : MlpSpec,
-  workgroup_size : Int,
-  tile_dim : Int,
+  workgroup_size : Int32,
+  tile_dim : Int32,
 ) -> String {
   let input = u32_lit(spec.input_size)
   let hidden = u32_lit(spec.hidden_size)
@@ -1393,7 +1418,7 @@ fn wgsl_grad_update_w1(
 }
 
 ///|
-fn wgsl_grad_update_b1(spec : MlpSpec, workgroup_size : Int) -> String {
+fn wgsl_grad_update_b1(spec : MlpSpec, workgroup_size : Int32) -> String {
   let hidden = u32_lit(spec.hidden_size)
   let batch = u32_lit(spec.batch_size)
   let workgroup = workgroup_size.to_string()
@@ -1420,8 +1445,8 @@ fn wgsl_grad_update_b1(spec : MlpSpec, workgroup_size : Int) -> String {
 ///|
 fn wgsl_indices(
   spec : MlpSpec,
-  dataset_count : Int,
-  workgroup_size : Int,
+  dataset_count : Int32,
+  workgroup_size : Int32,
 ) -> String {
   let _ = spec
   let dataset = u32_lit(dataset_count)
@@ -1443,7 +1468,7 @@ fn wgsl_indices(
 }
 
 ///|
-fn wgsl_epoch_accum(spec : MlpSpec, workgroup_size : Int) -> String {
+fn wgsl_epoch_accum(spec : MlpSpec, workgroup_size : Int32) -> String {
   let batch = u32_lit(spec.batch_size)
   let workgroup = workgroup_size.to_string()
   let s0 = "// MLP epoch accumulate\n"
@@ -1468,42 +1493,46 @@ fn wgsl_epoch_accum(spec : MlpSpec, workgroup_size : Int) -> String {
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpShaderPlan {
-  workgroup_size : Int
+  workgroup_size : Int32
   layer1_wgsl : String
   layer2_wgsl : String
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 pub struct MlpLossShaderPlan {
-  workgroup_size : Int
+  workgroup_size : Int32
   loss_wgsl : String
   layer2_loss_wgsl : String
   loss_reduce_wgsl : String
   loss_epoch_reduce_wgsl : String
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 pub struct MlpDatasetShaderPlan {
-  workgroup_size : Int
+  workgroup_size : Int32
   indices_wgsl : String
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 pub struct MlpTrainShaderPlan {
-  workgroup_size : Int
+  workgroup_size : Int32
   compute_dh_wgsl : String
   grad_update_w1_wgsl : String
   grad_update_b1_wgsl : String
   grad_update_w2_wgsl : String
   grad_update_b2_wgsl : String
   epoch_accum_wgsl : String
-} derive(Show, Eq)
+}
 
 ///|
 pub fn mlp_shader_plan(
   spec : MlpSpec,
-  workgroup_size : Int,
+  workgroup_size : Int32,
 ) -> Result[MlpShaderPlan, MlpError] {
   if workgroup_size <= 0 {
     Err(InvalidSpec("workgroup_size must be > 0"))
@@ -1523,7 +1552,7 @@ pub fn mlp_shader_plan(
 ///|
 pub fn mlp_loss_shader_plan(
   spec : MlpSpec,
-  workgroup_size : Int,
+  workgroup_size : Int32,
 ) -> Result[MlpLossShaderPlan, MlpError] {
   if workgroup_size <= 0 {
     Err(InvalidSpec("workgroup_size must be > 0"))
@@ -1543,8 +1572,8 @@ pub fn mlp_loss_shader_plan(
 ///|
 pub fn mlp_dataset_shader_plan(
   spec : MlpSpec,
-  dataset_count : Int,
-  workgroup_size : Int,
+  dataset_count : Int32,
+  workgroup_size : Int32,
 ) -> Result[MlpDatasetShaderPlan, MlpError] {
   if workgroup_size <= 0 {
     return Err(InvalidSpec("workgroup_size must be > 0"))
@@ -1563,7 +1592,7 @@ pub fn mlp_dataset_shader_plan(
 ///|
 pub fn mlp_train_shader_plan(
   spec : MlpSpec,
-  workgroup_size : Int,
+  workgroup_size : Int32,
 ) -> Result[MlpTrainShaderPlan, MlpError] {
   if workgroup_size <= 0 {
     Err(InvalidSpec("workgroup_size must be > 0"))
@@ -1590,7 +1619,7 @@ pub fn mlp_train_shader_plan(
 
 ///|
 pub fn mlp_shader_plan_default() -> MlpShaderPlan {
-  let spec = { input_size: 1, hidden_size: 1, output_size: 1, batch_size: 1 }
+  let spec = { input_size: 1, hidden_size: 1, output_size: 1, batch_size: 1, }
   {
     workgroup_size: 64,
     layer1_wgsl: wgsl_layer1(spec, 64, 8),
@@ -1600,7 +1629,7 @@ pub fn mlp_shader_plan_default() -> MlpShaderPlan {
 
 ///|
 pub fn mlp_loss_shader_plan_default() -> MlpLossShaderPlan {
-  let spec = { input_size: 1, hidden_size: 1, output_size: 1, batch_size: 1 }
+  let spec = { input_size: 1, hidden_size: 1, output_size: 1, batch_size: 1, }
   {
     workgroup_size: 64,
     loss_wgsl: wgsl_loss(spec, 64),

@@ -16,6 +16,8 @@ JS / Node / Playwright related assets were removed.
 
 ## Quick Commands
 
+The native build needs Rust and the pinned `wgpu-native` submodule. Linux also needs OpenBLAS and LAPACK development packages. macOS uses Accelerate.
+
 ```bash
 just           # check + test (native)
 just fmt       # format code

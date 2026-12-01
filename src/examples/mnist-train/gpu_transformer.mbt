@@ -4,8 +4,8 @@
 async fn gpu_transformer_forward(
   spec : @nn.TransformerSpec,
   cpu_params : @tensor.TransformerParams,
-  tokens : Array[Array[Int]],
-  workgroup_size : Int,
+  tokens : Array[Array[Int32]],
+  workgroup_size : Int32,
 ) -> Result[Array[Float], String] {
   let adapter = match
     @wgpu.request_adapter(@wgpu.request_adapter_options_default()) {
@@ -956,7 +956,7 @@ struct TransformerLayerBufs {
 ///|
 fn gpu_create_buf(
   device : @wgpu.Device,
-  size : Int,
+  size : Int32,
   usage : @wgpu.BufferUsage,
   label : String,
 ) -> Result[@wgpu.Buffer, String] {
@@ -986,7 +986,7 @@ fn gpu_write_f32(
 fn gpu_write_u32(
   queue : @wgpu.Queue,
   buf : @wgpu.Buffer,
-  data : Array[Int],
+  data : Array[Int32],
 ) -> Unit {
   ignore(
     @wgpu.queue_write_buffer(
@@ -1036,7 +1036,7 @@ fn gpu_create_layout(
 fn gpu_create_group(
   device : @wgpu.Device,
   layout : @wgpu.BindGroupLayout,
-  bufs : Array[(@wgpu.Buffer, Int)],
+  bufs : Array[(@wgpu.Buffer, Int32)],
 ) -> Result[@wgpu.BindGroup, String] {
   let entries = Array::makei(bufs.length(), fn(i) {
     let (buf, size) = bufs[i]
@@ -1085,7 +1085,7 @@ fn gpu_dispatch(
   device : @wgpu.Device,
   pipeline : @wgpu.ComputePipeline,
   group : @wgpu.BindGroup,
-  dispatch_x : Int,
+  dispatch_x : Int32,
 ) -> Result[Unit, String] {
   match @wgpu.device_dispatch_compute(device, pipeline, group, dispatch_x) {
     Ok(_) => Ok(())
@@ -1113,7 +1113,7 @@ async fn gpu_transformer_test() -> Unit {
     }
   }
   let params = @tensor.transformer_init_params(config, 42)
-  let tokens : Array[Array[Int]] = [[0, 1, 2, 3], [4, 5, 6, 7]]
+  let tokens : Array[Array[Int32]] = [[0, 1, 2, 3], [4, 5, 6, 7]]
   // CPU forward pass
   let cpu_mask = match @tensor.causal_mask(4) {
     Ok(m) => m
@@ -1202,7 +1202,7 @@ async fn gpu_transformer_test() -> Unit {
 }
 
 ///|
-fn format_floats(data : Array[Float], n : Int) -> String {
+fn format_floats(data : Array[Float], n : Int32) -> String {
   let sb = StringBuilder()
   sb.write_char('[')
   let count = if n < data.length() { n } else { data.length() }

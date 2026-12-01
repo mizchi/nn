@@ -2,11 +2,11 @@
 /// Shape represents tensor dimensions.
 /// Examples: [batch, seq, hidden], [rows, cols], [n]
 pub struct Shape {
-  dims : Array[Int]
+  dims : Array[Int32]
 }
 
 ///|
-pub fn shape_new(dims : Array[Int]) -> Result[Shape, String] {
+pub fn shape_new(dims : Array[Int32]) -> Result[Shape, String] {
   for i = 0; i < dims.length(); i = i + 1 {
     if dims[i] <= 0 {
       return Err(
@@ -14,34 +14,34 @@ pub fn shape_new(dims : Array[Int]) -> Result[Shape, String] {
       )
     }
   }
-  Ok(Shape::{ dims: dims.copy() })
+  Ok(Shape::{ dims: dims.copy(), })
 }
 
 ///|
 /// Create shape without validation (for internal use when dims are known valid)
-pub fn shape_new_unchecked(dims : Array[Int]) -> Shape {
-  Shape::{ dims: dims.copy() }
+pub fn shape_new_unchecked(dims : Array[Int32]) -> Shape {
+  Shape::{ dims: dims.copy(), }
 }
 
 ///|
-pub fn shape_from(dims : FixedArray[Int]) -> Result[Shape, String] {
+pub fn shape_from(dims : FixedArray[Int32]) -> Result[Shape, String] {
   let arr = Array::makei(dims.length(), fn(i) { dims[i] })
   shape_new(arr)
 }
 
 ///|
-pub fn Shape::ndim(self : Shape) -> Int {
+pub fn Shape::ndim(self : Shape) -> Int32 {
   self.dims.length()
 }
 
 ///|
-pub fn Shape::dim(self : Shape, i : Int) -> Int {
+pub fn Shape::dim(self : Shape, i : Int32) -> Int32 {
   let idx = if i < 0 { self.dims.length() + i } else { i }
   self.dims[idx]
 }
 
 ///|
-pub fn Shape::numel(self : Shape) -> Int {
+pub fn Shape::numel(self : Shape) -> Int32 {
   let mut n = 1
   for i = 0; i < self.dims.length(); i = i + 1 {
     n = n * self.dims[i]
@@ -50,14 +50,14 @@ pub fn Shape::numel(self : Shape) -> Int {
 }
 
 ///|
-pub fn Shape::bytes(self : Shape) -> Int {
+pub fn Shape::bytes(self : Shape) -> Int32 {
   self.numel() * 4
 }
 
 ///|
 /// Compute strides for row-major (C-contiguous) layout.
 /// For shape [2, 3, 4], strides = [12, 4, 1]
-pub fn Shape::strides(self : Shape) -> Array[Int] {
+pub fn Shape::strides(self : Shape) -> Array[Int32] {
   let n = self.dims.length()
   if n == 0 {
     return []
@@ -82,7 +82,7 @@ pub fn Shape::to_string(self : Shape) -> String {
 }
 
 ///|
-pub impl Show for Shape with output(self, logger) {
+pub impl Show for Shape with fn output(self, logger) {
   logger.write_string(self.to_string())
 }
 
@@ -145,13 +145,13 @@ pub fn shape_matmul(a : Shape, b : Shape) -> Result[Shape, String] {
   let batch_a = Array::makei(a.ndim() - 2, fn(i) { a.dims[i] })
   let batch_b = Array::makei(b.ndim() - 2, fn(i) { b.dims[i] })
   let batch_shape = if batch_a.length() == 0 && batch_b.length() == 0 {
-    Ok(Shape::{ dims: [] })
+    Ok(Shape::{ dims: [], })
   } else if batch_a.length() == 0 {
     shape_new(batch_b)
   } else if batch_b.length() == 0 {
     shape_new(batch_a)
   } else {
-    shape_broadcast(Shape::{ dims: batch_a }, Shape::{ dims: batch_b })
+    shape_broadcast(Shape::{ dims: batch_a, }, Shape::{ dims: batch_b, })
   }
   match batch_shape {
     Ok(batch) => {
@@ -167,8 +167,8 @@ pub fn shape_matmul(a : Shape, b : Shape) -> Result[Shape, String] {
 ///|
 pub fn shape_transpose(
   s : Shape,
-  dim0 : Int,
-  dim1 : Int,
+  dim0 : Int32,
+  dim1 : Int32,
 ) -> Result[Shape, String] {
   let n = s.ndim()
   let d0 = if dim0 < 0 { n + dim0 } else { dim0 }

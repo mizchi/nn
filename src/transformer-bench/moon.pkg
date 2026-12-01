@@ -1,15 +1,15 @@
 import {
-  "moonbitlang/core/debug" @debug,
-  "mizchi/nn/tensor" @tensor,
+  "moonbitlang/core/debug",
+  "mizchi/nn/tensor",
   "moonbitlang/async",
   "moonbitlang/async/fs" @afs,
-  "moonbitlang/core/env" @env,
-  "moonbitlang/core/json" @json,
-  "moonbitlang/core/string" @string,
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
 }
 
+pkgtype(kind: "executable")
+
 options(
-  "is-main": true,
-  link: { "native": { "cc-link-flags": "-framework Accelerate" } },
   targets: { "main.mbt": [ "not", "js" ] },
 )

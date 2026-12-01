@@ -1,5 +1,5 @@
 ///|
-fn power_preference_to_native(pref : PowerPreference) -> Int {
+fn power_preference_to_native(pref : PowerPreference) -> Int32 {
   match pref {
     Default => 0
     LowPower => 1
@@ -8,7 +8,7 @@ fn power_preference_to_native(pref : PowerPreference) -> Int {
 }
 
 ///|
-fn binding_type_to_native(ty : BindingType) -> Int {
+fn binding_type_to_native(ty : BindingType) -> Int32 {
   match ty {
     UniformBuffer => 2
     StorageBuffer => 3
@@ -28,22 +28,23 @@ fn is_buffer_binding(ty : BindingType) -> Bool {
 }
 
 ///|
+#derive(Show, Eq)
 priv struct NativeLayoutEntry {
-  binding : Int
-  visibility : Int
-  binding_type : Int
-} derive(Show, Eq)
+  binding : Int32
+  visibility : Int32
+  binding_type : Int32
+}
 
 ///|
 fn to_native_layout_entry(
   entry : BindGroupLayoutEntry,
 ) -> Result[NativeLayoutEntry, WgpuError] {
-  if !(is_buffer_binding(entry.ty)) {
+  if !is_buffer_binding(entry.ty) {
     log_native_error(
       "bind group layout entry not supported (binding=" +
       entry.binding.to_string() +
       " type=" +
-      entry.ty.to_string() +
+      Show::to_string(entry.ty) +
       ")",
     )
     return Err(NotSupported)
@@ -57,10 +58,10 @@ fn to_native_layout_entry(
 
 ///|
 priv struct NativeBindEntry {
-  binding : Int
+  binding : Int32
   buffer : Buffer
-  offset : Int
-  size : Int
+  offset : Int32
+  size : Int32
 }
 
 ///|
@@ -69,7 +70,7 @@ fn to_native_bind_entry(
 ) -> Result[NativeBindEntry, WgpuError] {
   match entry.resource {
     Buffer(buf, offset, size) =>
-      Ok({ binding: entry.binding, buffer: buf, offset, size })
+      Ok({ binding: entry.binding, buffer: buf, offset, size, })
     _ => {
       log_native_error(
         "bind group entry not supported (binding=" +
@@ -147,7 +148,7 @@ extern "C" fn native_instance_new() -> Instance = "wgpu_native_instance_new"
 ///|
 extern "C" fn native_request_adapter(
   instance : Instance,
-  power_preference : Int,
+  power_preference : Int32,
   force_fallback : Bool,
 ) -> Adapter = "wgpu_native_request_adapter"
 
@@ -160,8 +161,8 @@ extern "C" fn native_device_get_queue(device : Device) -> Queue = "wgpu_native_d
 ///|
 extern "C" fn native_device_create_buffer(
   device : Device,
-  size : Int,
-  usage : Int,
+  size : Int32,
+  usage : Int32,
   mapped_at_creation : Bool,
 ) -> Buffer = "wgpu_native_device_create_buffer"
 
@@ -170,421 +171,421 @@ extern "C" fn native_device_create_buffer(
 extern "C" fn native_device_create_shader_module(
   device : Device,
   code : Bytes,
-  len : Int,
+  len : Int32,
 ) -> ShaderModule = "wgpu_native_device_create_shader_module"
 
 ///|
 extern "C" fn native_device_create_bind_group_layout_1(
   device : Device,
-  binding0 : Int,
-  visibility0 : Int,
-  type0 : Int,
+  binding0 : Int32,
+  visibility0 : Int32,
+  type0 : Int32,
 ) -> BindGroupLayout = "wgpu_native_device_create_bind_group_layout_1"
 
 ///|
 extern "C" fn native_device_create_bind_group_layout_2(
   device : Device,
-  binding0 : Int,
-  visibility0 : Int,
-  type0 : Int,
-  binding1 : Int,
-  visibility1 : Int,
-  type1 : Int,
+  binding0 : Int32,
+  visibility0 : Int32,
+  type0 : Int32,
+  binding1 : Int32,
+  visibility1 : Int32,
+  type1 : Int32,
 ) -> BindGroupLayout = "wgpu_native_device_create_bind_group_layout_2"
 
 ///|
 extern "C" fn native_device_create_bind_group_layout_3(
   device : Device,
-  binding0 : Int,
-  visibility0 : Int,
-  type0 : Int,
-  binding1 : Int,
-  visibility1 : Int,
-  type1 : Int,
-  binding2 : Int,
-  visibility2 : Int,
-  type2 : Int,
+  binding0 : Int32,
+  visibility0 : Int32,
+  type0 : Int32,
+  binding1 : Int32,
+  visibility1 : Int32,
+  type1 : Int32,
+  binding2 : Int32,
+  visibility2 : Int32,
+  type2 : Int32,
 ) -> BindGroupLayout = "wgpu_native_device_create_bind_group_layout_3"
 
 ///|
 extern "C" fn native_device_create_bind_group_layout_4(
   device : Device,
-  binding0 : Int,
-  visibility0 : Int,
-  type0 : Int,
-  binding1 : Int,
-  visibility1 : Int,
-  type1 : Int,
-  binding2 : Int,
-  visibility2 : Int,
-  type2 : Int,
-  binding3 : Int,
-  visibility3 : Int,
-  type3 : Int,
+  binding0 : Int32,
+  visibility0 : Int32,
+  type0 : Int32,
+  binding1 : Int32,
+  visibility1 : Int32,
+  type1 : Int32,
+  binding2 : Int32,
+  visibility2 : Int32,
+  type2 : Int32,
+  binding3 : Int32,
+  visibility3 : Int32,
+  type3 : Int32,
 ) -> BindGroupLayout = "wgpu_native_device_create_bind_group_layout_4"
 
 ///|
 extern "C" fn native_device_create_bind_group_layout_5(
   device : Device,
-  binding0 : Int,
-  visibility0 : Int,
-  type0 : Int,
-  binding1 : Int,
-  visibility1 : Int,
-  type1 : Int,
-  binding2 : Int,
-  visibility2 : Int,
-  type2 : Int,
-  binding3 : Int,
-  visibility3 : Int,
-  type3 : Int,
-  binding4 : Int,
-  visibility4 : Int,
-  type4 : Int,
+  binding0 : Int32,
+  visibility0 : Int32,
+  type0 : Int32,
+  binding1 : Int32,
+  visibility1 : Int32,
+  type1 : Int32,
+  binding2 : Int32,
+  visibility2 : Int32,
+  type2 : Int32,
+  binding3 : Int32,
+  visibility3 : Int32,
+  type3 : Int32,
+  binding4 : Int32,
+  visibility4 : Int32,
+  type4 : Int32,
 ) -> BindGroupLayout = "wgpu_native_device_create_bind_group_layout_5"
 
 ///|
 extern "C" fn native_device_create_bind_group_layout_6(
   device : Device,
-  binding0 : Int,
-  visibility0 : Int,
-  type0 : Int,
-  binding1 : Int,
-  visibility1 : Int,
-  type1 : Int,
-  binding2 : Int,
-  visibility2 : Int,
-  type2 : Int,
-  binding3 : Int,
-  visibility3 : Int,
-  type3 : Int,
-  binding4 : Int,
-  visibility4 : Int,
-  type4 : Int,
-  binding5 : Int,
-  visibility5 : Int,
-  type5 : Int,
+  binding0 : Int32,
+  visibility0 : Int32,
+  type0 : Int32,
+  binding1 : Int32,
+  visibility1 : Int32,
+  type1 : Int32,
+  binding2 : Int32,
+  visibility2 : Int32,
+  type2 : Int32,
+  binding3 : Int32,
+  visibility3 : Int32,
+  type3 : Int32,
+  binding4 : Int32,
+  visibility4 : Int32,
+  type4 : Int32,
+  binding5 : Int32,
+  visibility5 : Int32,
+  type5 : Int32,
 ) -> BindGroupLayout = "wgpu_native_device_create_bind_group_layout_6"
 
 ///|
 extern "C" fn native_device_create_bind_group_layout_7(
   device : Device,
-  binding0 : Int,
-  visibility0 : Int,
-  type0 : Int,
-  binding1 : Int,
-  visibility1 : Int,
-  type1 : Int,
-  binding2 : Int,
-  visibility2 : Int,
-  type2 : Int,
-  binding3 : Int,
-  visibility3 : Int,
-  type3 : Int,
-  binding4 : Int,
-  visibility4 : Int,
-  type4 : Int,
-  binding5 : Int,
-  visibility5 : Int,
-  type5 : Int,
-  binding6 : Int,
-  visibility6 : Int,
-  type6 : Int,
+  binding0 : Int32,
+  visibility0 : Int32,
+  type0 : Int32,
+  binding1 : Int32,
+  visibility1 : Int32,
+  type1 : Int32,
+  binding2 : Int32,
+  visibility2 : Int32,
+  type2 : Int32,
+  binding3 : Int32,
+  visibility3 : Int32,
+  type3 : Int32,
+  binding4 : Int32,
+  visibility4 : Int32,
+  type4 : Int32,
+  binding5 : Int32,
+  visibility5 : Int32,
+  type5 : Int32,
+  binding6 : Int32,
+  visibility6 : Int32,
+  type6 : Int32,
 ) -> BindGroupLayout = "wgpu_native_device_create_bind_group_layout_7"
 
 ///|
 extern "C" fn native_device_create_bind_group_layout_8(
   device : Device,
-  binding0 : Int,
-  visibility0 : Int,
-  type0 : Int,
-  binding1 : Int,
-  visibility1 : Int,
-  type1 : Int,
-  binding2 : Int,
-  visibility2 : Int,
-  type2 : Int,
-  binding3 : Int,
-  visibility3 : Int,
-  type3 : Int,
-  binding4 : Int,
-  visibility4 : Int,
-  type4 : Int,
-  binding5 : Int,
-  visibility5 : Int,
-  type5 : Int,
-  binding6 : Int,
-  visibility6 : Int,
-  type6 : Int,
-  binding7 : Int,
-  visibility7 : Int,
-  type7 : Int,
+  binding0 : Int32,
+  visibility0 : Int32,
+  type0 : Int32,
+  binding1 : Int32,
+  visibility1 : Int32,
+  type1 : Int32,
+  binding2 : Int32,
+  visibility2 : Int32,
+  type2 : Int32,
+  binding3 : Int32,
+  visibility3 : Int32,
+  type3 : Int32,
+  binding4 : Int32,
+  visibility4 : Int32,
+  type4 : Int32,
+  binding5 : Int32,
+  visibility5 : Int32,
+  type5 : Int32,
+  binding6 : Int32,
+  visibility6 : Int32,
+  type6 : Int32,
+  binding7 : Int32,
+  visibility7 : Int32,
+  type7 : Int32,
 ) -> BindGroupLayout = "wgpu_native_device_create_bind_group_layout_8"
 
 ///|
 extern "C" fn native_device_create_bind_group_layout_9(
   device : Device,
-  binding0 : Int,
-  visibility0 : Int,
-  type0 : Int,
-  binding1 : Int,
-  visibility1 : Int,
-  type1 : Int,
-  binding2 : Int,
-  visibility2 : Int,
-  type2 : Int,
-  binding3 : Int,
-  visibility3 : Int,
-  type3 : Int,
-  binding4 : Int,
-  visibility4 : Int,
-  type4 : Int,
-  binding5 : Int,
-  visibility5 : Int,
-  type5 : Int,
-  binding6 : Int,
-  visibility6 : Int,
-  type6 : Int,
-  binding7 : Int,
-  visibility7 : Int,
-  type7 : Int,
-  binding8 : Int,
-  visibility8 : Int,
-  type8 : Int,
+  binding0 : Int32,
+  visibility0 : Int32,
+  type0 : Int32,
+  binding1 : Int32,
+  visibility1 : Int32,
+  type1 : Int32,
+  binding2 : Int32,
+  visibility2 : Int32,
+  type2 : Int32,
+  binding3 : Int32,
+  visibility3 : Int32,
+  type3 : Int32,
+  binding4 : Int32,
+  visibility4 : Int32,
+  type4 : Int32,
+  binding5 : Int32,
+  visibility5 : Int32,
+  type5 : Int32,
+  binding6 : Int32,
+  visibility6 : Int32,
+  type6 : Int32,
+  binding7 : Int32,
+  visibility7 : Int32,
+  type7 : Int32,
+  binding8 : Int32,
+  visibility8 : Int32,
+  type8 : Int32,
 ) -> BindGroupLayout = "wgpu_native_device_create_bind_group_layout_9"
 
 ///|
 extern "C" fn native_device_create_bind_group_1(
   device : Device,
   layout : BindGroupLayout,
-  binding0 : Int,
+  binding0 : Int32,
   buffer0 : Buffer,
-  offset0 : Int,
-  size0 : Int,
+  offset0 : Int32,
+  size0 : Int32,
 ) -> BindGroup = "wgpu_native_device_create_bind_group_1"
 
 ///|
 extern "C" fn native_device_create_bind_group_2(
   device : Device,
   layout : BindGroupLayout,
-  binding0 : Int,
+  binding0 : Int32,
   buffer0 : Buffer,
-  offset0 : Int,
-  size0 : Int,
-  binding1 : Int,
+  offset0 : Int32,
+  size0 : Int32,
+  binding1 : Int32,
   buffer1 : Buffer,
-  offset1 : Int,
-  size1 : Int,
+  offset1 : Int32,
+  size1 : Int32,
 ) -> BindGroup = "wgpu_native_device_create_bind_group_2"
 
 ///|
 extern "C" fn native_device_create_bind_group_3(
   device : Device,
   layout : BindGroupLayout,
-  binding0 : Int,
+  binding0 : Int32,
   buffer0 : Buffer,
-  offset0 : Int,
-  size0 : Int,
-  binding1 : Int,
+  offset0 : Int32,
+  size0 : Int32,
+  binding1 : Int32,
   buffer1 : Buffer,
-  offset1 : Int,
-  size1 : Int,
-  binding2 : Int,
+  offset1 : Int32,
+  size1 : Int32,
+  binding2 : Int32,
   buffer2 : Buffer,
-  offset2 : Int,
-  size2 : Int,
+  offset2 : Int32,
+  size2 : Int32,
 ) -> BindGroup = "wgpu_native_device_create_bind_group_3"
 
 ///|
 extern "C" fn native_device_create_bind_group_4(
   device : Device,
   layout : BindGroupLayout,
-  binding0 : Int,
+  binding0 : Int32,
   buffer0 : Buffer,
-  offset0 : Int,
-  size0 : Int,
-  binding1 : Int,
+  offset0 : Int32,
+  size0 : Int32,
+  binding1 : Int32,
   buffer1 : Buffer,
-  offset1 : Int,
-  size1 : Int,
-  binding2 : Int,
+  offset1 : Int32,
+  size1 : Int32,
+  binding2 : Int32,
   buffer2 : Buffer,
-  offset2 : Int,
-  size2 : Int,
-  binding3 : Int,
+  offset2 : Int32,
+  size2 : Int32,
+  binding3 : Int32,
   buffer3 : Buffer,
-  offset3 : Int,
-  size3 : Int,
+  offset3 : Int32,
+  size3 : Int32,
 ) -> BindGroup = "wgpu_native_device_create_bind_group_4"
 
 ///|
 extern "C" fn native_device_create_bind_group_5(
   device : Device,
   layout : BindGroupLayout,
-  binding0 : Int,
+  binding0 : Int32,
   buffer0 : Buffer,
-  offset0 : Int,
-  size0 : Int,
-  binding1 : Int,
+  offset0 : Int32,
+  size0 : Int32,
+  binding1 : Int32,
   buffer1 : Buffer,
-  offset1 : Int,
-  size1 : Int,
-  binding2 : Int,
+  offset1 : Int32,
+  size1 : Int32,
+  binding2 : Int32,
   buffer2 : Buffer,
-  offset2 : Int,
-  size2 : Int,
-  binding3 : Int,
+  offset2 : Int32,
+  size2 : Int32,
+  binding3 : Int32,
   buffer3 : Buffer,
-  offset3 : Int,
-  size3 : Int,
-  binding4 : Int,
+  offset3 : Int32,
+  size3 : Int32,
+  binding4 : Int32,
   buffer4 : Buffer,
-  offset4 : Int,
-  size4 : Int,
+  offset4 : Int32,
+  size4 : Int32,
 ) -> BindGroup = "wgpu_native_device_create_bind_group_5"
 
 ///|
 extern "C" fn native_device_create_bind_group_6(
   device : Device,
   layout : BindGroupLayout,
-  binding0 : Int,
+  binding0 : Int32,
   buffer0 : Buffer,
-  offset0 : Int,
-  size0 : Int,
-  binding1 : Int,
+  offset0 : Int32,
+  size0 : Int32,
+  binding1 : Int32,
   buffer1 : Buffer,
-  offset1 : Int,
-  size1 : Int,
-  binding2 : Int,
+  offset1 : Int32,
+  size1 : Int32,
+  binding2 : Int32,
   buffer2 : Buffer,
-  offset2 : Int,
-  size2 : Int,
-  binding3 : Int,
+  offset2 : Int32,
+  size2 : Int32,
+  binding3 : Int32,
   buffer3 : Buffer,
-  offset3 : Int,
-  size3 : Int,
-  binding4 : Int,
+  offset3 : Int32,
+  size3 : Int32,
+  binding4 : Int32,
   buffer4 : Buffer,
-  offset4 : Int,
-  size4 : Int,
-  binding5 : Int,
+  offset4 : Int32,
+  size4 : Int32,
+  binding5 : Int32,
   buffer5 : Buffer,
-  offset5 : Int,
-  size5 : Int,
+  offset5 : Int32,
+  size5 : Int32,
 ) -> BindGroup = "wgpu_native_device_create_bind_group_6"
 
 ///|
 extern "C" fn native_device_create_bind_group_7(
   device : Device,
   layout : BindGroupLayout,
-  binding0 : Int,
+  binding0 : Int32,
   buffer0 : Buffer,
-  offset0 : Int,
-  size0 : Int,
-  binding1 : Int,
+  offset0 : Int32,
+  size0 : Int32,
+  binding1 : Int32,
   buffer1 : Buffer,
-  offset1 : Int,
-  size1 : Int,
-  binding2 : Int,
+  offset1 : Int32,
+  size1 : Int32,
+  binding2 : Int32,
   buffer2 : Buffer,
-  offset2 : Int,
-  size2 : Int,
-  binding3 : Int,
+  offset2 : Int32,
+  size2 : Int32,
+  binding3 : Int32,
   buffer3 : Buffer,
-  offset3 : Int,
-  size3 : Int,
-  binding4 : Int,
+  offset3 : Int32,
+  size3 : Int32,
+  binding4 : Int32,
   buffer4 : Buffer,
-  offset4 : Int,
-  size4 : Int,
-  binding5 : Int,
+  offset4 : Int32,
+  size4 : Int32,
+  binding5 : Int32,
   buffer5 : Buffer,
-  offset5 : Int,
-  size5 : Int,
-  binding6 : Int,
+  offset5 : Int32,
+  size5 : Int32,
+  binding6 : Int32,
   buffer6 : Buffer,
-  offset6 : Int,
-  size6 : Int,
+  offset6 : Int32,
+  size6 : Int32,
 ) -> BindGroup = "wgpu_native_device_create_bind_group_7"
 
 ///|
 extern "C" fn native_device_create_bind_group_8(
   device : Device,
   layout : BindGroupLayout,
-  binding0 : Int,
+  binding0 : Int32,
   buffer0 : Buffer,
-  offset0 : Int,
-  size0 : Int,
-  binding1 : Int,
+  offset0 : Int32,
+  size0 : Int32,
+  binding1 : Int32,
   buffer1 : Buffer,
-  offset1 : Int,
-  size1 : Int,
-  binding2 : Int,
+  offset1 : Int32,
+  size1 : Int32,
+  binding2 : Int32,
   buffer2 : Buffer,
-  offset2 : Int,
-  size2 : Int,
-  binding3 : Int,
+  offset2 : Int32,
+  size2 : Int32,
+  binding3 : Int32,
   buffer3 : Buffer,
-  offset3 : Int,
-  size3 : Int,
-  binding4 : Int,
+  offset3 : Int32,
+  size3 : Int32,
+  binding4 : Int32,
   buffer4 : Buffer,
-  offset4 : Int,
-  size4 : Int,
-  binding5 : Int,
+  offset4 : Int32,
+  size4 : Int32,
+  binding5 : Int32,
   buffer5 : Buffer,
-  offset5 : Int,
-  size5 : Int,
-  binding6 : Int,
+  offset5 : Int32,
+  size5 : Int32,
+  binding6 : Int32,
   buffer6 : Buffer,
-  offset6 : Int,
-  size6 : Int,
-  binding7 : Int,
+  offset6 : Int32,
+  size6 : Int32,
+  binding7 : Int32,
   buffer7 : Buffer,
-  offset7 : Int,
-  size7 : Int,
+  offset7 : Int32,
+  size7 : Int32,
 ) -> BindGroup = "wgpu_native_device_create_bind_group_8"
 
 ///|
 extern "C" fn native_device_create_bind_group_9(
   device : Device,
   layout : BindGroupLayout,
-  binding0 : Int,
+  binding0 : Int32,
   buffer0 : Buffer,
-  offset0 : Int,
-  size0 : Int,
-  binding1 : Int,
+  offset0 : Int32,
+  size0 : Int32,
+  binding1 : Int32,
   buffer1 : Buffer,
-  offset1 : Int,
-  size1 : Int,
-  binding2 : Int,
+  offset1 : Int32,
+  size1 : Int32,
+  binding2 : Int32,
   buffer2 : Buffer,
-  offset2 : Int,
-  size2 : Int,
-  binding3 : Int,
+  offset2 : Int32,
+  size2 : Int32,
+  binding3 : Int32,
   buffer3 : Buffer,
-  offset3 : Int,
-  size3 : Int,
-  binding4 : Int,
+  offset3 : Int32,
+  size3 : Int32,
+  binding4 : Int32,
   buffer4 : Buffer,
-  offset4 : Int,
-  size4 : Int,
-  binding5 : Int,
+  offset4 : Int32,
+  size4 : Int32,
+  binding5 : Int32,
   buffer5 : Buffer,
-  offset5 : Int,
-  size5 : Int,
-  binding6 : Int,
+  offset5 : Int32,
+  size5 : Int32,
+  binding6 : Int32,
   buffer6 : Buffer,
-  offset6 : Int,
-  size6 : Int,
-  binding7 : Int,
+  offset6 : Int32,
+  size6 : Int32,
+  binding7 : Int32,
   buffer7 : Buffer,
-  offset7 : Int,
-  size7 : Int,
-  binding8 : Int,
+  offset7 : Int32,
+  size7 : Int32,
+  binding8 : Int32,
   buffer8 : Buffer,
-  offset8 : Int,
-  size8 : Int,
+  offset8 : Int32,
+  size8 : Int32,
 ) -> BindGroup = "wgpu_native_device_create_bind_group_9"
 
 ///|
@@ -600,7 +601,7 @@ extern "C" fn native_device_create_compute_pipeline(
   layout : PipelineLayout,
   shader_module : ShaderModule,
   entry_point : Bytes,
-  len : Int,
+  len : Int32,
 ) -> ComputePipeline = "wgpu_native_device_create_compute_pipeline"
 
 ///|
@@ -608,7 +609,7 @@ extern "C" fn native_device_dispatch_compute(
   device : Device,
   pipeline : ComputePipeline,
   bind_group : BindGroup,
-  dispatch_x : Int,
+  dispatch_x : Int32,
 ) -> Unit = "wgpu_native_device_dispatch_compute"
 
 ///|
@@ -616,16 +617,16 @@ extern "C" fn native_device_dispatch_compute(
 extern "C" fn native_queue_write_buffer(
   queue : Queue,
   buffer : Buffer,
-  offset : Int,
+  offset : Int32,
   data : Bytes,
-  len : Int,
+  len : Int32,
 ) -> Unit = "wgpu_native_queue_write_buffer"
 
 ///|
 extern "C" fn native_device_read_buffer_bytes(
   device : Device,
   buffer : Buffer,
-  size : Int,
+  size : Int32,
 ) -> Bytes = "wgpu_native_device_read_buffer_bytes"
 
 ///|
@@ -643,7 +644,7 @@ extern "C" fn native_dispatch_batch_begin() -> Unit = "wgpu_native_dispatch_batc
 extern "C" fn native_dispatch_batch_add(
   pipeline : ComputePipeline,
   bind_group : BindGroup,
-  dispatch_x : Int,
+  dispatch_x : Int32,
 ) -> Unit = "wgpu_native_dispatch_batch_add"
 
 ///|
@@ -658,7 +659,7 @@ pub fn dispatch_batch_begin() -> Unit {
 pub fn dispatch_batch_add(
   pipeline : ComputePipeline,
   bind_group : BindGroup,
-  dispatch_x : Int,
+  dispatch_x : Int32,
 ) -> Unit {
   native_dispatch_batch_add(pipeline, bind_group, dispatch_x)
 }
@@ -695,7 +696,7 @@ pub async fn request_adapter(
   if native_ptr_is_null_adapter(adapter) {
     log_native_error(
       "native_request_adapter returned null (power_preference=" +
-      options.power_preference.to_string() +
+      Show::to_string(options.power_preference) +
       " fallback=" +
       options.force_fallback_adapter.to_string() +
       ")",
@@ -712,7 +713,7 @@ pub async fn request_device(
   desc : DeviceDescriptor,
 ) -> Result[Device, WgpuError] {
   if desc.required_features.length() > 0 ||
-    !(limits_is_default(desc.required_limits)) {
+    !limits_is_default(desc.required_limits) {
     log_native_error("request_device rejected non-default features/limits")
     return Err(NotSupported)
   }
@@ -1465,7 +1466,7 @@ pub fn queue_submit(
 pub fn queue_write_buffer(
   queue : Queue,
   buffer : Buffer,
-  offset : Int,
+  offset : Int32,
   data : Array[Byte],
 ) -> Result[Unit, WgpuError] {
   let bytes = Bytes::from_array(data)
@@ -1478,7 +1479,7 @@ pub fn device_dispatch_compute(
   device : Device,
   pipeline : ComputePipeline,
   bind_group : BindGroup,
-  dispatch_x : Int,
+  dispatch_x : Int32,
 ) -> Result[Unit, WgpuError] {
   if dispatch_x <= 0 {
     return Err(Validation("dispatch_x must be > 0"))
@@ -1491,7 +1492,7 @@ pub fn device_dispatch_compute(
 pub fn device_read_buffer_bytes(
   device : Device,
   buffer : Buffer,
-  size : Int,
+  size : Int32,
 ) -> Result[Bytes, WgpuError] {
   if size < 0 {
     return Err(Validation("size must be >= 0"))

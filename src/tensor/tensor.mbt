@@ -4,8 +4,8 @@
 pub struct Tensor {
   data : FixedArray[Float]
   shape : Shape
-  offset : Int // For views into larger arrays
-  strides : Array[Int] // For non-contiguous views
+  offset : Int32 // For views into larger arrays
+  strides : Array[Int32] // For non-contiguous views
 }
 
 ///|
@@ -25,55 +25,55 @@ pub fn tensor_new(shape : Shape, data : Array[Float]) -> Result[Tensor, String] 
   for i = 0; i < data.length(); i = i + 1 {
     fa[i] = data[i]
   }
-  Ok(Tensor::{ data: fa, shape, offset: 0, strides: shape.strides() })
+  Ok(Tensor::{ data: fa, shape, offset: 0, strides: shape.strides(), })
 }
 
 ///|
 /// Create Tensor from FixedArray without copying (no validation)
 pub fn tensor_new_fixed(shape : Shape, data : FixedArray[Float]) -> Tensor {
-  Tensor::{ data, shape, offset: 0, strides: shape.strides() }
+  Tensor::{ data, shape, offset: 0, strides: shape.strides(), }
 }
 
 ///|
 pub fn tensor_zeros(shape : Shape) -> Tensor {
   let data = FixedArray::make(shape.numel(), Float::from_int(0))
-  Tensor::{ data, shape, offset: 0, strides: shape.strides() }
+  Tensor::{ data, shape, offset: 0, strides: shape.strides(), }
 }
 
 ///|
 pub fn tensor_ones(shape : Shape) -> Tensor {
   let data = FixedArray::make(shape.numel(), Float::from_int(1))
-  Tensor::{ data, shape, offset: 0, strides: shape.strides() }
+  Tensor::{ data, shape, offset: 0, strides: shape.strides(), }
 }
 
 ///|
 pub fn tensor_full(shape : Shape, value : Float) -> Tensor {
   let data = FixedArray::make(shape.numel(), value)
-  Tensor::{ data, shape, offset: 0, strides: shape.strides() }
+  Tensor::{ data, shape, offset: 0, strides: shape.strides(), }
 }
 
 ///|
 pub fn tensor_from_array(arr : Array[Float]) -> Tensor {
-  let shape = Shape::{ dims: [arr.length()] }
+  let shape = Shape::{ dims: [arr.length()], }
   let fa = FixedArray::make(arr.length(), Float::from_int(0))
   for i = 0; i < arr.length(); i = i + 1 {
     fa[i] = arr[i]
   }
-  Tensor::{ data: fa, shape, offset: 0, strides: [1] }
+  Tensor::{ data: fa, shape, offset: 0, strides: [1], }
 }
 
 ///|
-pub fn Tensor::ndim(self : Tensor) -> Int {
+pub fn Tensor::ndim(self : Tensor) -> Int32 {
   self.shape.ndim()
 }
 
 ///|
-pub fn Tensor::dim(self : Tensor, i : Int) -> Int {
+pub fn Tensor::dim(self : Tensor, i : Int32) -> Int32 {
   self.shape.dim(i)
 }
 
 ///|
-pub fn Tensor::numel(self : Tensor) -> Int {
+pub fn Tensor::numel(self : Tensor) -> Int32 {
   self.shape.numel()
 }
 
@@ -93,7 +93,7 @@ pub fn Tensor::is_contiguous(self : Tensor) -> Bool {
 
 ///|
 /// Compute flat index from N-dimensional indices
-fn Tensor::flat_index(self : Tensor, indices : Array[Int]) -> Int {
+fn Tensor::flat_index(self : Tensor, indices : Array[Int32]) -> Int32 {
   let mut idx = self.offset
   for i = 0; i < indices.length(); i = i + 1 {
     idx = idx + indices[i] * self.strides[i]
@@ -102,30 +102,34 @@ fn Tensor::flat_index(self : Tensor, indices : Array[Int]) -> Int {
 }
 
 ///|
-pub fn Tensor::get(self : Tensor, indices : Array[Int]) -> Float {
+pub fn Tensor::get(self : Tensor, indices : Array[Int32]) -> Float {
   self.data[self.flat_index(indices)]
 }
 
 ///|
-pub fn Tensor::set(self : Tensor, indices : Array[Int], value : Float) -> Unit {
+pub fn Tensor::set(
+  self : Tensor,
+  indices : Array[Int32],
+  value : Float,
+) -> Unit {
   self.data[self.flat_index(indices)] = value
 }
 
 ///|
 /// Get element for 1D tensor
-pub fn Tensor::at1(self : Tensor, i : Int) -> Float {
+pub fn Tensor::at1(self : Tensor, i : Int32) -> Float {
   self.data[self.offset + i * self.strides[0]]
 }
 
 ///|
 /// Get element for 2D tensor
-pub fn Tensor::at2(self : Tensor, i : Int, j : Int) -> Float {
+pub fn Tensor::at2(self : Tensor, i : Int32, j : Int32) -> Float {
   self.data[self.offset + i * self.strides[0] + j * self.strides[1]]
 }
 
 ///|
 /// Get element for 3D tensor
-pub fn Tensor::at3(self : Tensor, i : Int, j : Int, k : Int) -> Float {
+pub fn Tensor::at3(self : Tensor, i : Int32, j : Int32, k : Int32) -> Float {
   self.data[self.offset +
   i * self.strides[0] +
   j * self.strides[1] +
@@ -134,7 +138,7 @@ pub fn Tensor::at3(self : Tensor, i : Int, j : Int, k : Int) -> Float {
 
 ///|
 /// Set element for 2D tensor
-pub fn Tensor::set2(self : Tensor, i : Int, j : Int, value : Float) -> Unit {
+pub fn Tensor::set2(self : Tensor, i : Int32, j : Int32, value : Float) -> Unit {
   self.data[self.offset + i * self.strides[0] + j * self.strides[1]] = value
 }
 
@@ -182,7 +186,6 @@ fn copy_tensor_data(src : Tensor, dst : FixedArray[Float]) -> Unit {
   } else {
     // Generic N-D copy using recursive indexing
     let _ = copy_nd(src, dst, [], 0)
-
   }
 }
 
@@ -190,9 +193,9 @@ fn copy_tensor_data(src : Tensor, dst : FixedArray[Float]) -> Unit {
 fn copy_nd(
   src : Tensor,
   dst : FixedArray[Float],
-  indices : Array[Int],
-  dst_idx : Int,
-) -> Int {
+  indices : Array[Int32],
+  dst_idx : Int32,
+) -> Int32 {
   let depth = indices.length()
   if depth == src.ndim() {
     dst[dst_idx] = src.get(indices)
@@ -213,7 +216,7 @@ pub fn Tensor::to_string(self : Tensor) -> String {
 }
 
 ///|
-pub impl Show for Tensor with output(self, logger) {
+pub impl Show for Tensor with fn output(self, logger) {
   logger.write_string(self.to_string())
 }
 
@@ -244,8 +247,8 @@ pub fn Tensor::reshape(
 /// Transpose two dimensions
 pub fn Tensor::transpose(
   self : Tensor,
-  dim0 : Int,
-  dim1 : Int,
+  dim0 : Int32,
+  dim1 : Int32,
 ) -> Result[Tensor, String] {
   match shape_transpose(self.shape, dim0, dim1) {
     Err(e) => Err(e)
@@ -271,15 +274,15 @@ pub fn Tensor::transpose(
 /// View a slice along the first dimension
 pub fn Tensor::slice(
   self : Tensor,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> Result[Tensor, String] {
   if start < 0 || end > self.dim(0) || start >= end {
     return Err("invalid slice range")
   }
   let new_dims = self.shape.dims.copy()
   new_dims[0] = end - start
-  let new_shape = Shape::{ dims: new_dims }
+  let new_shape = Shape::{ dims: new_dims, }
   Ok(Tensor::{
     data: self.data,
     shape: new_shape,

@@ -1,11 +1,15 @@
 ///|
+#derive(Show, Eq)
 pub enum MnistError {
   InvalidMagic(String)
   InvalidLength(String)
   InvalidLabel(String)
   Io(String)
   InvalidDataset(String)
-} derive(Show, Eq)
+}
+
+///|
+pub extend MnistError with Show::{to_string}
 
 ///|
 pub fn mnist_error_invalid_magic(message : String) -> MnistError {
@@ -33,21 +37,23 @@ pub fn mnist_error_invalid_dataset(message : String) -> MnistError {
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MnistImages {
-  count : Int
-  rows : Int
-  cols : Int
+  count : Int32
+  rows : Int32
+  cols : Int32
   data : Bytes
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 pub struct MnistLabels {
-  count : Int
+  count : Int32
   data : Bytes
-} derive(Show, Eq)
+}
 
 ///|
-fn read_u32_be(bytes : Bytes, offset : Int) -> UInt {
+fn read_u32_be(bytes : Bytes, offset : Int32) -> UInt32 {
   for j = 0, acc = Default::default()
       j < 4
       j = j + 1, acc = acc | (bytes[offset + j].to_uint() << ((3 - j) * 8)) {
@@ -60,8 +66,8 @@ fn read_u32_be(bytes : Bytes, offset : Int) -> UInt {
 ///|
 fn expect_min_length(
   name : String,
-  actual : Int,
-  expected : Int,
+  actual : Int32,
+  expected : Int32,
 ) -> Result[Unit, MnistError] {
   if actual >= expected {
     Ok(())
@@ -73,8 +79,8 @@ fn expect_min_length(
 ///|
 fn expect_exact_length(
   name : String,
-  actual : Int,
-  expected : Int,
+  actual : Int32,
+  expected : Int32,
 ) -> Result[Unit, MnistError] {
   if actual == expected {
     Ok(())
@@ -105,7 +111,7 @@ pub fn mnist_read_images(bytes : Bytes) -> Result[MnistImages, MnistError] {
       let expected = 16 + total
       expect_exact_length("images", bytes.length(), expected).map(fn(_) {
         let data = bytes[16:expected].to_bytes()
-        { count, rows, cols, data }
+        { count, rows, cols, data, }
       })
     }
   })
@@ -130,21 +136,21 @@ pub fn mnist_read_labels(bytes : Bytes) -> Result[MnistLabels, MnistError] {
       let expected = 8 + count
       expect_exact_length("labels", bytes.length(), expected).map(fn(_) {
         let data = bytes[8:expected].to_bytes()
-        { count, data }
+        { count, data, }
       })
     }
   })
 }
 
 ///|
-pub fn mnist_image_size(images : MnistImages) -> Int {
+pub fn mnist_image_size(images : MnistImages) -> Int32 {
   images.rows * images.cols
 }
 
 ///|
 pub fn mnist_images_to_floats(
   images : MnistImages,
-  limit : Int?,
+  limit : Int32?,
 ) -> Array[Float] {
   let count = match limit {
     Some(v) => if v <= images.count { v } else { images.count }
@@ -162,13 +168,13 @@ pub fn mnist_images_to_floats(
 ///|
 pub fn mnist_labels_to_array(
   labels : MnistLabels,
-  limit : Int?,
-) -> Result[Array[Int], MnistError] {
+  limit : Int32?,
+) -> Result[Array[Int32], MnistError] {
   let count = match limit {
     Some(v) => if v <= labels.count { v } else { labels.count }
     None => labels.count
   }
-  let out : Array[Int] = Array::new(capacity=count)
+  let out : Array[Int32] = Array::new(capacity=count)
   for i = 0; i < count; i = i + 1 {
     let v = labels.data[i].to_int()
     if v < 0 || v > 9 {
@@ -183,7 +189,7 @@ pub fn mnist_labels_to_array(
 pub fn mnist_to_mlp_dataset(
   images : MnistImages,
   labels : MnistLabels,
-  limit : Int?,
+  limit : Int32?,
 ) -> Result[MlpDataset, MnistError] {
   let inputs = mnist_images_to_floats(images, limit)
   match mnist_labels_to_array(labels, limit) {
@@ -191,7 +197,7 @@ pub fn mnist_to_mlp_dataset(
       let input_size = mnist_image_size(images)
       match mlp_dataset_new(input_size, inputs, labels_arr) {
         Ok(ds) => Ok(ds)
-        Err(err) => Err(InvalidDataset(err.to_string()))
+        Err(err) => Err(InvalidDataset(Show::to_string(err)))
       }
     }
     Err(err) => Err(err)

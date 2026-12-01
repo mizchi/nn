@@ -1,35 +1,36 @@
 ///|
+#derive(Show, Eq)
 struct BenchArgs {
-  steps : Int
-  long_steps : Int?
-  warmup : Int
-  batch_size : Int
-  seq_len : Int
-  d_model : Int
-  num_heads : Int
-  num_layers : Int
-  d_ff : Int
+  steps : Int32
+  long_steps : Int32?
+  warmup : Int32
+  batch_size : Int32
+  seq_len : Int32
+  d_model : Int32
+  num_heads : Int32
+  num_layers : Int32
+  d_ff : Int32
   lr : Float
-  seed : Int
-  print_every : Int
-  repeat : Int
+  seed : Int32
+  print_every : Int32
+  repeat : Int32
   sweep : Bool
   adamw : Bool
   shard_meta : String?
-  shard_max_shards : Int?
-  shard_max_tokens : Int?
-  eval_every : Int
-  eval_steps : Int
-  checkpoint_every : Int
+  shard_max_shards : Int32?
+  shard_max_tokens : Int32?
+  eval_every : Int32
+  eval_steps : Int32
+  checkpoint_every : Int32
   checkpoint_path : String?
   resume_checkpoint : String?
   log_jsonl : String?
-  preview_prompt_ids : Array[Int]?
+  preview_prompt_ids : Array[Int32]?
   preview_prompt_text : String?
-  preview_new_tokens : Int
+  preview_new_tokens : Int32
   preview_temperature : Float?
-  preview_seed : Int
-} derive(Show, Eq)
+  preview_seed : Int32
+}
 
 ///|
 fn bench_args_default() -> BenchArgs {
@@ -67,8 +68,8 @@ fn bench_args_default() -> BenchArgs {
 }
 
 ///|
-fn parse_positive_int(name : String, value : String) -> Result[Int, String] {
-  let parsed = try? @string.parse_int(value)
+fn parse_positive_int(name : String, value : String) -> Result[Int32, String] {
+  let parsed = Ok(@string.parse_int(value)) catch { error => Err(error) }
   match parsed {
     Ok(v) => if v > 0 { Ok(v) } else { Err(name + " must be > 0") }
     Err(err) => Err("invalid " + name + ": " + err.to_string())
@@ -76,8 +77,11 @@ fn parse_positive_int(name : String, value : String) -> Result[Int, String] {
 }
 
 ///|
-fn parse_nonnegative_int(name : String, value : String) -> Result[Int, String] {
-  let parsed = try? @string.parse_int(value)
+fn parse_nonnegative_int(
+  name : String,
+  value : String,
+) -> Result[Int32, String] {
+  let parsed = Ok(@string.parse_int(value)) catch { error => Err(error) }
   match parsed {
     Ok(v) => if v >= 0 { Ok(v) } else { Err(name + " must be >= 0") }
     Err(err) => Err("invalid " + name + ": " + err.to_string())
@@ -86,7 +90,7 @@ fn parse_nonnegative_int(name : String, value : String) -> Result[Int, String] {
 
 ///|
 fn parse_positive_float(name : String, value : String) -> Result[Float, String] {
-  let parsed = try? @string.parse_double(value)
+  let parsed = Ok(@string.parse_double(value)) catch { error => Err(error) }
   match parsed {
     Ok(v) =>
       if v > 0.0 {
@@ -99,8 +103,8 @@ fn parse_positive_float(name : String, value : String) -> Result[Float, String] 
 }
 
 ///|
-fn parse_prompt_ids_csv(value : String) -> Result[Array[Int], String] {
-  let ids : Array[Int] = []
+fn parse_prompt_ids_csv(value : String) -> Result[Array[Int32], String] {
+  let ids : Array[Int32] = []
   for part in value.split(",") {
     let token = part.to_owned().trim().to_owned()
     if token.length() == 0 {
@@ -158,7 +162,7 @@ fn print_usage(program : String) -> Unit {
 fn parse_args(args : Array[String]) -> Result[BenchArgs, String] {
   let default = bench_args_default()
   let mut steps = default.steps
-  let mut long_steps : Int? = default.long_steps
+  let mut long_steps : Int32? = default.long_steps
   let mut warmup = default.warmup
   let mut batch_size = default.batch_size
   let mut seq_len = default.seq_len
@@ -173,15 +177,15 @@ fn parse_args(args : Array[String]) -> Result[BenchArgs, String] {
   let mut sweep = default.sweep
   let mut adamw = default.adamw
   let mut shard_meta : String? = default.shard_meta
-  let mut shard_max_shards : Int? = default.shard_max_shards
-  let mut shard_max_tokens : Int? = default.shard_max_tokens
+  let mut shard_max_shards : Int32? = default.shard_max_shards
+  let mut shard_max_tokens : Int32? = default.shard_max_tokens
   let mut eval_every = default.eval_every
   let mut eval_steps = default.eval_steps
   let mut checkpoint_every = default.checkpoint_every
   let mut checkpoint_path : String? = default.checkpoint_path
   let mut resume_checkpoint : String? = default.resume_checkpoint
   let mut log_jsonl : String? = default.log_jsonl
-  let mut preview_prompt_ids : Array[Int]? = default.preview_prompt_ids
+  let mut preview_prompt_ids : Array[Int32]? = default.preview_prompt_ids
   let mut preview_prompt_text : String? = default.preview_prompt_text
   let mut preview_new_tokens = default.preview_new_tokens
   let mut preview_temperature : Float? = default.preview_temperature
@@ -875,7 +879,7 @@ fn parse_args(args : Array[String]) -> Result[BenchArgs, String] {
 }
 
 ///|
-fn make_default_corpus(repeat : Int) -> String {
+fn make_default_corpus(repeat : Int32) -> String {
   let base = "To be, or not to be, that is the question.\n"
   let mut out = ""
   for _i = 0; _i < repeat; _i = _i + 1 {
@@ -885,11 +889,12 @@ fn make_default_corpus(repeat : Int) -> String {
 }
 
 ///|
+#derive(Show, Eq)
 struct BenchCorpus {
-  all_ids : Array[Int]
-  vocab : Int
+  all_ids : Array[Int32]
+  vocab : Int32
   source : String
-} derive(Show, Eq)
+}
 
 ///|
 async fn load_bench_corpus(cfg : BenchArgs) -> Result[BenchCorpus, String] {
@@ -939,7 +944,7 @@ async fn load_bench_corpus(cfg : BenchArgs) -> Result[BenchCorpus, String] {
 ///|
 async fn resolve_preview_vocab(
   cfg : BenchArgs,
-) -> Result[(Int, String), String] {
+) -> Result[(Int32, String), String] {
   match cfg.shard_meta {
     Some(meta_path) => {
       let meta = match load_token_shards_meta(meta_path) {
@@ -973,7 +978,7 @@ fn checkpoint_dirname(path : String) -> String {
 }
 
 ///|
-fn zero_pad_step(step : Int) -> String {
+fn zero_pad_step(step : Int32) -> String {
   let safe = if step < 0 { 0 } else { step }
   let s = safe.to_string()
   let mut out = ""
@@ -984,7 +989,7 @@ fn zero_pad_step(step : Int) -> String {
 }
 
 ///|
-fn checkpoint_path_with_step(path : String, step : Int) -> String {
+fn checkpoint_path_with_step(path : String, step : Int32) -> String {
   let suffix = ".step-" + zero_pad_step(step)
   let slash = path.rev_find("/")
   let dot = path.rev_find(".")
@@ -1020,7 +1025,7 @@ fn ascii_bytes(text : String) -> Bytes {
 
 ///|
 fn jsonl_step_event_line(
-  step : Int,
+  step : Int32,
   loss : Float,
   ppl : Float,
   step_ms : Float,
@@ -1037,7 +1042,7 @@ fn jsonl_step_event_line(
 }
 
 ///|
-fn jsonl_eval_event_line(step : Int, loss : Float, ppl : Float) -> String {
+fn jsonl_eval_event_line(step : Int32, loss : Float, ppl : Float) -> String {
   Json::object({
     "kind": Json::string("eval"),
     "step": Json::number(step.to_double()),
@@ -1048,7 +1053,7 @@ fn jsonl_eval_event_line(step : Int, loss : Float, ppl : Float) -> String {
 
 ///|
 fn jsonl_checkpoint_event_line(
-  step : Int,
+  step : Int32,
   latest_path : String,
   step_path : String,
 ) -> String {
@@ -1061,8 +1066,8 @@ fn jsonl_checkpoint_event_line(
 }
 
 ///|
-fn tail_ids(ids : Array[Int], start : Int) -> Array[Int] {
-  let out : Array[Int] = []
+fn tail_ids(ids : Array[Int32], start : Int32) -> Array[Int32] {
+  let out : Array[Int32] = []
   if start < 0 || start >= ids.length() {
     return out
   }
@@ -1073,7 +1078,7 @@ fn tail_ids(ids : Array[Int], start : Int) -> Array[Int] {
 }
 
 ///|
-fn ids_to_json(ids : Array[Int]) -> Json {
+fn ids_to_json(ids : Array[Int32]) -> Json {
   let arr : Array[Json] = []
   for i = 0; i < ids.length(); i = i + 1 {
     arr.push(Json::number(ids[i].to_double()))
@@ -1083,10 +1088,10 @@ fn ids_to_json(ids : Array[Int]) -> Json {
 
 ///|
 async fn append_jsonl(path : String, line : String) -> Result[Unit, String] {
-  let exists_result = try? @afs.exists(path)
+  let exists_result = Ok(@afs.exists(path)) catch { error => Err(error) }
   let old = match exists_result {
     Ok(true) => {
-      let read_result = try? @afs.read_file(path)
+      let read_result = Ok(@afs.read_file(path)) catch { error => Err(error) }
       match read_result {
         Ok(v) => v.binary()
         Err(err) => return Err("jsonl read error: " + err.to_string())
@@ -1096,11 +1101,9 @@ async fn append_jsonl(path : String, line : String) -> Result[Unit, String] {
     Err(err) => return Err("jsonl exists error: " + err.to_string())
   }
   let data = old + ascii_bytes(line + "\n")
-  let write_result = try? @afs.write_file(
-    path,
-    data,
-    permission=0o644,
-  )
+  let write_result = Ok(@afs.write_file(path, data, permission=0o644)) catch {
+    error => Err(error)
+  }
   match write_result {
     Ok(_) => Ok(())
     Err(err) => Err("jsonl write error: " + err.to_string())
@@ -1109,11 +1112,9 @@ async fn append_jsonl(path : String, line : String) -> Result[Unit, String] {
 
 ///|
 async fn write_bytes_file(path : String, data : Bytes) -> Result[Unit, String] {
-  let write_result = try? @afs.write_file(
-    path,
-    data,
-    permission=0o644,
-  )
+  let write_result = Ok(@afs.write_file(path, data, permission=0o644)) catch {
+    error => Err(error)
+  }
   match write_result {
     Ok(_) => Ok(())
     Err(err) => Err("write error: " + err.to_string())
@@ -1122,9 +1123,9 @@ async fn write_bytes_file(path : String, data : Bytes) -> Result[Unit, String] {
 
 ///|
 fn split_train_eval_ids(
-  all_ids : Array[Int],
-  seq_len : Int,
-) -> (Array[Int], Array[Int]) {
+  all_ids : Array[Int32],
+  seq_len : Int32,
+) -> (Array[Int32], Array[Int32]) {
   let min_tokens = seq_len + 1
   if all_ids.length() <= min_tokens * 2 {
     return (all_ids, all_ids)
@@ -1137,8 +1138,8 @@ fn split_train_eval_ids(
     eval_tokens = all_ids.length() - min_tokens
   }
   let train_len = all_ids.length() - eval_tokens
-  let train_ids : Array[Int] = []
-  let eval_ids : Array[Int] = []
+  let train_ids : Array[Int32] = []
+  let eval_ids : Array[Int32] = []
   for i = 0; i < train_len; i = i + 1 {
     train_ids.push(all_ids[i])
   }
@@ -1154,19 +1155,17 @@ async fn write_checkpoint(
   config : @tensor.TransformerConfig,
   params : @tensor.TransformerParams,
   adamw_state : @tensor.TransformerAdamwState?,
-  step : Int,
+  step : Int32,
 ) -> Result[String, String] {
   let dir = checkpoint_dirname(path)
   if dir != "." {
-    let exists_result = try? @afs.exists(dir)
+    let exists_result = Ok(@afs.exists(dir)) catch { error => Err(error) }
     match exists_result {
       Ok(true) => ()
       Ok(false) => {
-        let mkdir_result = try? @afs.mkdir(
-          dir,
-          permission=0o755,
-          recursive=true,
-        )
+        let mkdir_result = Ok(@afs.mkdir(dir, permission=0o755, recursive=true)) catch {
+          error => Err(error)
+        }
         match mkdir_result {
           Ok(_) => ()
           Err(err) => return Err("mkdir error: " + err.to_string())
@@ -1194,7 +1193,7 @@ async fn read_checkpoint(
   path : String,
   config : @tensor.TransformerConfig,
 ) -> Result[@tensor.TransformerLmCheckpoint, String] {
-  let read_result = try? @afs.read_file(path)
+  let read_result = Ok(@afs.read_file(path)) catch { error => Err(error) }
   let data = match read_result {
     Ok(v) => v
     Err(err) => return Err("checkpoint read error: " + err.to_string())
@@ -1324,7 +1323,11 @@ async fn run_preview(cfg : BenchArgs) -> Unit {
 }
 
 ///|
-fn clamp_batch(batch_size : Int, ids : Array[Int], seq_len : Int) -> Int {
+fn clamp_batch(
+  batch_size : Int32,
+  ids : Array[Int32],
+  seq_len : Int32,
+) -> Int32 {
   let windows = ids.length() - seq_len
   if windows <= 0 {
     0

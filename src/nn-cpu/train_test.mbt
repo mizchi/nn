@@ -15,7 +15,7 @@ test "mlp_train_reduces_loss" {
   let spec = @nn.mlp_spec_new(2, 2, 2, 2).unwrap()
   let f = Float::from_int
   let inputs : Array[Float] = [f(1), f(0), f(0), f(1)]
-  let labels : Array[Int] = [0, 1]
+  let labels : Array[Int32] = [0, 1]
   let dataset = @nn.mlp_dataset_new(2, inputs, labels).unwrap()
   let params = @nn.mlp_init_params_with_policy(
     spec, 0, @nn.mlp_init_policy_deterministic,
@@ -33,7 +33,7 @@ test "mlp_eval_from_bytes_matches_eval" {
   let spec = @nn.mlp_spec_new(2, 2, 2, 1).unwrap()
   let f = Float::from_int
   let inputs : Array[Float] = [f(1), f(0), f(0), f(1)]
-  let labels : Array[Int] = [0, 1]
+  let labels : Array[Int32] = [0, 1]
   let dataset = @nn.mlp_dataset_new(2, inputs, labels).unwrap()
   let params = @nn.mlp_init_params_with_policy(
     spec, 0, @nn.mlp_init_policy_deterministic,

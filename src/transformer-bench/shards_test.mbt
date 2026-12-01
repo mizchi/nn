@@ -1,5 +1,5 @@
 ///|
-fn u16_bytes(values : Array[Int]) -> Bytes {
+fn u16_bytes(values : Array[Int32]) -> Bytes {
   let out : Array[Byte] = []
   for i = 0; i < values.length(); i = i + 1 {
     let v = values[i]
@@ -23,9 +23,11 @@ test "load_token_shards_meta_and_ids_uint16" {
   let dir = "/tmp/nn_openwebtext_shards_" + @env.now().to_string()
   let meta_path = dir + "/meta.json"
   let mut err = ""
-  let mut ids : Array[Int] = []
+  let mut ids : Array[Int32] = []
   @async.run_async_main(async fn() {
-    let mkdir_result = try? @afs.mkdir(dir, permission=0o755, recursive=true)
+    let mkdir_result = Ok(@afs.mkdir(dir, permission=0o755, recursive=true)) catch {
+      error => Err(error)
+    }
     match mkdir_result {
       Ok(_) => ()
       Err(e) => {
@@ -33,11 +35,15 @@ test "load_token_shards_meta_and_ids_uint16" {
         return
       }
     }
-    let w0 = try? @afs.write_file(
-      dir + "/shard-000000.bin",
-      u16_bytes([1, 2, 3]),
-      permission=0o644,
-    )
+    let w0 = Ok(
+      @afs.write_file(
+        dir + "/shard-000000.bin",
+        u16_bytes([1, 2, 3]),
+        permission=0o644,
+      ),
+    ) catch {
+      error => Err(error)
+    }
     match w0 {
       Ok(_) => ()
       Err(e) => {
@@ -45,11 +51,15 @@ test "load_token_shards_meta_and_ids_uint16" {
         return
       }
     }
-    let w1 = try? @afs.write_file(
-      dir + "/shard-000001.bin",
-      u16_bytes([4, 5]),
-      permission=0o644,
-    )
+    let w1 = Ok(
+      @afs.write_file(
+        dir + "/shard-000001.bin",
+        u16_bytes([4, 5]),
+        permission=0o644,
+      ),
+    ) catch {
+      error => Err(error)
+    }
     match w1 {
       Ok(_) => ()
       Err(e) => {
@@ -58,11 +68,9 @@ test "load_token_shards_meta_and_ids_uint16" {
       }
     }
     let meta = "{\"dtype\":\"uint16\",\"n_vocab\":50257,\"total_tokens\":5,\"shards\":[{\"file\":\"shard-000000.bin\",\"tokens\":3},{\"file\":\"shard-000001.bin\",\"tokens\":2}]}"
-    let wm = try? @afs.write_file(
-      meta_path,
-      ascii_bytes(meta),
-      permission=0o644,
-    )
+    let wm = Ok(@afs.write_file(meta_path, ascii_bytes(meta), permission=0o644)) catch {
+      error => Err(error)
+    }
     match wm {
       Ok(_) => ()
       Err(e) => {
@@ -91,25 +99,33 @@ test "load_token_ids_from_shards_honors_limits" {
   let dir = "/tmp/nn_openwebtext_shards_limit_" + @env.now().to_string()
   let meta_path = dir + "/meta.json"
   let mut err = ""
-  let mut ids : Array[Int] = []
+  let mut ids : Array[Int32] = []
   @async.run_async_main(async fn() {
-    let _ = try? @afs.mkdir(dir, permission=0o755, recursive=true)
-    let _ = try? @afs.write_file(
-      dir + "/shard-000000.bin",
-      u16_bytes([10, 11, 12]),
-      permission=0o644,
-    )
-    let _ = try? @afs.write_file(
-      dir + "/shard-000001.bin",
-      u16_bytes([13, 14, 15]),
-      permission=0o644,
-    )
+    let _ = Ok(@afs.mkdir(dir, permission=0o755, recursive=true)) catch {
+      error => Err(error)
+    }
+    let _ = Ok(
+      @afs.write_file(
+        dir + "/shard-000000.bin",
+        u16_bytes([10, 11, 12]),
+        permission=0o644,
+      ),
+    ) catch {
+      error => Err(error)
+    }
+    let _ = Ok(
+      @afs.write_file(
+        dir + "/shard-000001.bin",
+        u16_bytes([13, 14, 15]),
+        permission=0o644,
+      ),
+    ) catch {
+      error => Err(error)
+    }
     let meta = "{\"dtype\":\"uint16\",\"n_vocab\":50257,\"total_tokens\":6,\"shards\":[{\"file\":\"shard-000000.bin\",\"tokens\":3},{\"file\":\"shard-000001.bin\",\"tokens\":3}]}"
-    let _ = try? @afs.write_file(
-      meta_path,
-      ascii_bytes(meta),
-      permission=0o644,
-    )
+    let _ = Ok(@afs.write_file(meta_path, ascii_bytes(meta), permission=0o644)) catch {
+      error => Err(error)
+    }
     let meta_loaded = match load_token_shards_meta(meta_path) {
       Ok(v) => v
       Err(msg) => {

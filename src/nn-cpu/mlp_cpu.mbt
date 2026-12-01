@@ -1,8 +1,9 @@
 ///|
+#derive(Show, Eq)
 pub struct MlpCpuResult {
   hidden : Array[Float]
   output : Array[Float]
-} derive(Show, Eq)
+}
 
 ///|
 pub fn mlp_forward(
@@ -44,6 +45,6 @@ pub fn mlp_forward(
       )
       @numbt.matmul_vec_bias_into(weight2, hidden_vec, bias2, output=output_vec)
     }
-    { hidden, output }
+    { hidden, output, }
   })
 }

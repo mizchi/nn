@@ -49,7 +49,7 @@ pub struct TransformerBlockCache {
 ///|
 /// Cache for full transformer forward pass
 pub struct TransformerCache {
-  tokens : Array[Array[Int]]
+  tokens : Array[Array[Int32]]
   x_with_pos : Tensor // after token + positional embedding
   block_caches : Array[TransformerBlockCache]
   hidden_before_final_ln : Tensor
@@ -89,8 +89,8 @@ priv struct TransformerForwardWorkspace {
 ///|
 fn transformer_forward_workspace(
   config : TransformerConfig,
-  batch : Int,
-  seq : Int,
+  batch : Int32,
+  seq : Int32,
 ) -> TransformerForwardWorkspace {
   let d_model = config.d_model
   let proj_size = batch * seq * d_model
@@ -116,17 +116,18 @@ fn transformer_forward_workspace(
 }
 
 ///|
+#derive(Show, Eq)
 pub struct AdamwConfig {
   lr : Float
   beta1 : Float
   beta2 : Float
   eps : Float
   weight_decay : Float
-} derive(Show, Eq)
+}
 
 ///|
 pub struct TransformerAdamwState {
-  mut step : Int
+  mut step : Int32
   mut beta1_pow : Float
   mut beta2_pow : Float
   m : TransformerGrads
@@ -258,7 +259,7 @@ fn add_residual_into(
 ///|
 /// Cross-entropy backward: returns d_logits [batch, vocab_size]
 /// d_logits = softmax(logits) - one_hot(labels)
-pub fn cross_entropy_backward(logits : Tensor, labels : Array[Int]) -> Tensor {
+pub fn cross_entropy_backward(logits : Tensor, labels : Array[Int32]) -> Tensor {
   let batch = logits.dim(0)
   let vocab = logits.dim(1)
   let lc = logits.contiguous()
@@ -289,7 +290,7 @@ pub fn cross_entropy_backward(logits : Tensor, labels : Array[Int]) -> Tensor {
 ///|
 fn cross_entropy_forward_backward_fixed(
   logits : Tensor,
-  labels : FixedArray[Int],
+  labels : FixedArray[Int32],
 ) -> (Float, Tensor) {
   let batch = logits.dim(0)
   let vocab = logits.dim(1)
@@ -312,7 +313,7 @@ fn cross_entropy_forward_backward_fixed(
 /// Returns `(loss, d_logits)` where `d_logits = (softmax - one_hot) / batch`.
 pub fn cross_entropy_forward_backward(
   logits : Tensor,
-  labels : Array[Int],
+  labels : Array[Int32],
 ) -> (Float, Tensor) {
   let batch = logits.dim(0)
   let labels_fixed = FixedArray::make(batch, 0)
@@ -529,7 +530,7 @@ pub fn gelu_backward(dy : Tensor, x_pre_gelu : Tensor) -> Tensor {
 /// d_out: [batch, seq, d_model], indices: [batch][seq]
 fn embedding_backward(
   d_out : Tensor,
-  indices : Array[Array[Int]],
+  indices : Array[Array[Int32]],
   d_weight : Tensor,
 ) -> Unit {
   let batch = indices.length()
@@ -555,7 +556,7 @@ fn embedding_backward(
 fn positional_embedding_backward(
   dy : Tensor,
   d_pos : Tensor,
-  seq : Int,
+  seq : Int32,
 ) -> Unit {
   let batch = dy.dim(0)
   let d_model = dy.dim(2)
@@ -820,7 +821,7 @@ fn transformer_block_backward(
 ///|
 /// Forward pass with cache for training
 fn transformer_forward_with_cache_impl(
-  tokens : Array[Array[Int]],
+  tokens : Array[Array[Int32]],
   params : TransformerParams,
   config : TransformerConfig,
   mask : Tensor?,
@@ -1057,7 +1058,7 @@ fn transformer_forward_with_cache_impl(
 
 ///|
 fn transformer_forward_with_cache_workspace(
-  tokens : Array[Array[Int]],
+  tokens : Array[Array[Int32]],
   params : TransformerParams,
   config : TransformerConfig,
   mask : Tensor?,
@@ -1075,7 +1076,7 @@ fn transformer_forward_with_cache_workspace(
 ///|
 /// Forward pass with cache for training
 pub fn transformer_forward_with_cache(
-  tokens : Array[Array[Int]],
+  tokens : Array[Array[Int32]],
   params : TransformerParams,
   config : TransformerConfig,
   mask : Tensor?,
@@ -1138,7 +1139,7 @@ pub fn transformer_backward(
   params : TransformerParams,
   config : TransformerConfig,
   grads : TransformerGrads,
-  labels : Array[Int],
+  labels : Array[Int32],
 ) -> Float {
   let batch = cache.tokens.length()
   let seq = cache.tokens[0].length()
@@ -1194,7 +1195,7 @@ pub fn transformer_backward_lm(
   params : TransformerParams,
   config : TransformerConfig,
   grads : TransformerGrads,
-  labels : Array[Array[Int]],
+  labels : Array[Array[Int32]],
 ) -> Float {
   let batch = cache.tokens.length()
   let seq = cache.tokens[0].length()
@@ -1502,19 +1503,19 @@ fn zero_tensor(t : Tensor) -> Unit {
 pub struct TransformerLmCheckpoint {
   params : TransformerParams
   adamw_state : TransformerAdamwState?
-  global_step : Int
+  global_step : Int32
 }
 
 ///|
 fn build_lm_windows(
-  all_ids : Array[Int],
-  seq_len : Int,
-) -> (Array[Array[Int]], Array[Array[Int]]) {
-  let inputs : Array[Array[Int]] = []
-  let targets : Array[Array[Int]] = []
+  all_ids : Array[Int32],
+  seq_len : Int32,
+) -> (Array[Array[Int32]], Array[Array[Int32]]) {
+  let inputs : Array[Array[Int32]] = []
+  let targets : Array[Array[Int32]] = []
   for i = 0; i + seq_len < all_ids.length(); i = i + 1 {
-    let input_seq : Array[Int] = []
-    let target_seq : Array[Int] = []
+    let input_seq : Array[Int32] = []
+    let target_seq : Array[Int32] = []
     for j = 0; j < seq_len; j = j + 1 {
       input_seq.push(all_ids[i + j])
       target_seq.push(all_ids[i + j + 1])
@@ -1526,7 +1527,7 @@ fn build_lm_windows(
 }
 
 ///|
-fn effective_batch_size(batch_size : Int, windows : Int) -> Int {
+fn effective_batch_size(batch_size : Int32, windows : Int32) -> Int32 {
   if windows <= 0 {
     0
   } else if batch_size <= 0 {
@@ -1540,17 +1541,17 @@ fn effective_batch_size(batch_size : Int, windows : Int) -> Int {
 
 ///|
 fn train_lm_profile_steps_from_windows_inplace(
-  inputs : Array[Array[Int]],
-  targets : Array[Array[Int]],
+  inputs : Array[Array[Int32]],
+  targets : Array[Array[Int32]],
   params : TransformerParams,
   grads : TransformerGrads,
   adamw_state : TransformerAdamwState,
   config : TransformerConfig,
-  warmup_steps : Int,
-  steps : Int,
-  batch_size : Int,
+  warmup_steps : Int32,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  step_offset : Int,
+  step_offset : Int32,
   use_adamw : Bool,
 ) -> Array[TransformerLmStepMetric] {
   let metrics : Array[TransformerLmStepMetric] = []
@@ -1569,8 +1570,8 @@ fn train_lm_profile_steps_from_windows_inplace(
   let adamw_cfg = adamw_config_default(lr)
   for step = 0; step < total_steps; step = step + 1 {
     zero_grads(grads)
-    let batch_inputs : Array[Array[Int]] = []
-    let batch_targets : Array[Array[Int]] = []
+    let batch_inputs : Array[Array[Int32]] = []
+    let batch_targets : Array[Array[Int32]] = []
     let logical_step = offset + step
     let base = logical_step * effective_batch % inputs.length()
     for i = 0; i < effective_batch; i = i + 1 {
@@ -1608,9 +1609,9 @@ fn train_lm_profile_steps_from_windows_inplace(
 
 ///|
 fn flatten_lm_labels(
-  labels : Array[Array[Int]],
-  seq_len : Int,
-) -> FixedArray[Int] {
+  labels : Array[Array[Int32]],
+  seq_len : Int32,
+) -> FixedArray[Int32] {
   let batch = labels.length()
   let out = FixedArray::make(batch * seq_len, 0)
   for b = 0; b < batch; b = b + 1 {
@@ -1629,7 +1630,7 @@ fn append_ascii_bytes(out : Array[Byte], text : String) -> Unit {
 }
 
 ///|
-fn append_u32_le(out : Array[Byte], value : Int) -> Unit {
+fn append_u32_le(out : Array[Byte], value : Int32) -> Unit {
   let v = if value < 0 { 0 } else { value }
   out.push((v % 256).to_byte())
   out.push((v / 256 % 256).to_byte())
@@ -1638,7 +1639,7 @@ fn append_u32_le(out : Array[Byte], value : Int) -> Unit {
 }
 
 ///|
-fn read_u32_le(bytes : Bytes, offset : Int) -> Result[(Int, Int), String] {
+fn read_u32_le(bytes : Bytes, offset : Int32) -> Result[(Int32, Int32), String] {
   if offset < 0 || offset + 4 > bytes.length() {
     return Err("checkpoint truncated while reading u32")
   }
@@ -1658,7 +1659,7 @@ fn append_f32_le(out : Array[Byte], value : Float) -> Unit {
 }
 
 ///|
-fn read_f32_le(bytes : Bytes, offset : Int) -> Result[(Float, Int), String] {
+fn read_f32_le(bytes : Bytes, offset : Int32) -> Result[(Float, Int32), String] {
   if offset < 0 || offset + 4 > bytes.length() {
     return Err("checkpoint truncated while reading f32")
   }
@@ -1679,9 +1680,9 @@ fn append_tensor_f32(out : Array[Byte], t : Tensor) -> Unit {
 ///|
 fn read_tensor_f32(
   bytes : Bytes,
-  offset : Int,
+  offset : Int32,
   t : Tensor,
-) -> Result[Int, String] {
+) -> Result[Int32, String] {
   let mut off = offset
   for i = 0; i < t.data.length(); i = i + 1 {
     let r = read_f32_le(bytes, off)
@@ -1725,9 +1726,9 @@ fn append_transformer_params_f32(
 ///|
 fn read_transformer_params_f32(
   bytes : Bytes,
-  offset : Int,
+  offset : Int32,
   params : TransformerParams,
-) -> Result[Int, String] {
+) -> Result[Int32, String] {
   let mut off = offset
   off = match read_tensor_f32(bytes, off, params.token_embedding) {
     Ok(v) => v
@@ -1829,9 +1830,9 @@ fn append_transformer_grads_f32(
 ///|
 fn read_transformer_grads_f32(
   bytes : Bytes,
-  offset : Int,
+  offset : Int32,
   grads : TransformerGrads,
-) -> Result[Int, String] {
+) -> Result[Int32, String] {
   let mut off = offset
   off = match read_tensor_f32(bytes, off, grads.d_token_embedding) {
     Ok(v) => v
@@ -1905,15 +1906,15 @@ fn read_transformer_grads_f32(
 
 ///|
 pub fn transformer_train_lm_profile_steps_ids_inplace(
-  all_ids : Array[Int],
+  all_ids : Array[Int32],
   params : TransformerParams,
   grads : TransformerGrads,
   config : TransformerConfig,
-  warmup_steps : Int,
-  steps : Int,
-  batch_size : Int,
+  warmup_steps : Int32,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  step_offset : Int,
+  step_offset : Int32,
 ) -> Array[TransformerLmStepMetric] {
   let seq_len = config.max_seq_len
   let (inputs, targets) = build_lm_windows(all_ids, seq_len)
@@ -1926,16 +1927,16 @@ pub fn transformer_train_lm_profile_steps_ids_inplace(
 
 ///|
 pub fn transformer_train_lm_profile_steps_ids_inplace_adamw(
-  all_ids : Array[Int],
+  all_ids : Array[Int32],
   params : TransformerParams,
   grads : TransformerGrads,
   adamw_state : TransformerAdamwState,
   config : TransformerConfig,
-  warmup_steps : Int,
-  steps : Int,
-  batch_size : Int,
+  warmup_steps : Int32,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  step_offset : Int,
+  step_offset : Int32,
 ) -> Array[TransformerLmStepMetric] {
   let seq_len = config.max_seq_len
   let (inputs, targets) = build_lm_windows(all_ids, seq_len)
@@ -1947,12 +1948,12 @@ pub fn transformer_train_lm_profile_steps_ids_inplace_adamw(
 
 ///|
 pub fn transformer_eval_lm_ids(
-  all_ids : Array[Int],
+  all_ids : Array[Int32],
   params : TransformerParams,
   config : TransformerConfig,
-  steps : Int,
-  batch_size : Int,
-  step_offset : Int,
+  steps : Int32,
+  batch_size : Int32,
+  step_offset : Int32,
 ) -> (Float, Float) {
   if steps <= 0 {
     return (Float::from_int(0), Float::from_int(0))
@@ -1970,8 +1971,8 @@ pub fn transformer_eval_lm_ids(
   let offset = if step_offset < 0 { 0 } else { step_offset }
   let mut total_loss = Float::from_int(0)
   for step = 0; step < steps; step = step + 1 {
-    let batch_inputs : Array[Array[Int]] = []
-    let batch_targets : Array[Array[Int]] = []
+    let batch_inputs : Array[Array[Int32]] = []
+    let batch_targets : Array[Array[Int32]] = []
     let logical_step = offset + step
     let base = logical_step * effective_batch % inputs.length()
     for i = 0; i < effective_batch; i = i + 1 {
@@ -2009,7 +2010,7 @@ pub fn transformer_lm_checkpoint_to_bytes(
   config : TransformerConfig,
   params : TransformerParams,
   adamw_state : TransformerAdamwState?,
-  global_step : Int,
+  global_step : Int32,
 ) -> Bytes {
   let out : Array[Byte] = []
   append_ascii_bytes(out, "NNTRCHK1")
@@ -2162,7 +2163,7 @@ pub fn transformer_lm_checkpoint_from_bytes(
       "checkpoint trailing bytes: " + (bytes.length() - next_offset).to_string(),
     )
   }
-  Ok({ params, adamw_state: restored_state, global_step })
+  Ok({ params, adamw_state: restored_state, global_step, })
 }
 
 ///|
@@ -2171,10 +2172,10 @@ pub fn transformer_lm_checkpoint_from_bytes(
 pub fn transformer_train_lm_steps(
   text : String,
   config : TransformerConfig,
-  steps : Int,
-  batch_size : Int,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[Float] {
   let metrics = transformer_train_lm_profile_steps(
     text, config, 0, steps, batch_size, lr, seed,
@@ -2191,10 +2192,10 @@ pub fn transformer_train_lm_steps(
 pub fn transformer_train_lm_steps_adamw(
   text : String,
   config : TransformerConfig,
-  steps : Int,
-  batch_size : Int,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[Float] {
   let metrics = transformer_train_lm_profile_steps_adamw(
     text, config, 0, steps, batch_size, lr, seed,
@@ -2208,13 +2209,13 @@ pub fn transformer_train_lm_steps_adamw(
 
 ///|
 fn transformer_train_lm_profile_steps_from_ids_impl(
-  all_ids : Array[Int],
+  all_ids : Array[Int32],
   config : TransformerConfig,
-  warmup_steps : Int,
-  steps : Int,
-  batch_size : Int,
+  warmup_steps : Int32,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
   use_adamw : Bool,
 ) -> Array[TransformerLmStepMetric] {
   let params = transformer_init_params(config, seed)
@@ -2232,11 +2233,11 @@ fn transformer_train_lm_profile_steps_from_ids_impl(
 fn transformer_train_lm_profile_steps_impl(
   text : String,
   config : TransformerConfig,
-  warmup_steps : Int,
-  steps : Int,
-  batch_size : Int,
+  warmup_steps : Int32,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
   use_adamw : Bool,
 ) -> Array[TransformerLmStepMetric] {
   let tokenizer = char_tokenizer_from_text(text)
@@ -2249,12 +2250,12 @@ fn transformer_train_lm_profile_steps_impl(
 ///|
 /// Train from pre-tokenized ids and return loss history.
 pub fn transformer_train_lm_steps_ids(
-  all_ids : Array[Int],
+  all_ids : Array[Int32],
   config : TransformerConfig,
-  steps : Int,
-  batch_size : Int,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[Float] {
   let metrics = transformer_train_lm_profile_steps_ids(
     all_ids, config, 0, steps, batch_size, lr, seed,
@@ -2269,12 +2270,12 @@ pub fn transformer_train_lm_steps_ids(
 ///|
 /// AdamW variant of transformer_train_lm_steps_ids.
 pub fn transformer_train_lm_steps_ids_adamw(
-  all_ids : Array[Int],
+  all_ids : Array[Int32],
   config : TransformerConfig,
-  steps : Int,
-  batch_size : Int,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[Float] {
   let metrics = transformer_train_lm_profile_steps_ids_adamw(
     all_ids, config, 0, steps, batch_size, lr, seed,
@@ -2289,13 +2290,13 @@ pub fn transformer_train_lm_steps_ids_adamw(
 ///|
 /// Train from pre-tokenized ids and record per-step metrics.
 pub fn transformer_train_lm_profile_steps_ids(
-  all_ids : Array[Int],
+  all_ids : Array[Int32],
   config : TransformerConfig,
-  warmup_steps : Int,
-  steps : Int,
-  batch_size : Int,
+  warmup_steps : Int32,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[TransformerLmStepMetric] {
   transformer_train_lm_profile_steps_from_ids_impl(
     all_ids, config, warmup_steps, steps, batch_size, lr, seed, false,
@@ -2305,13 +2306,13 @@ pub fn transformer_train_lm_profile_steps_ids(
 ///|
 /// AdamW variant of transformer_train_lm_profile_steps_ids.
 pub fn transformer_train_lm_profile_steps_ids_adamw(
-  all_ids : Array[Int],
+  all_ids : Array[Int32],
   config : TransformerConfig,
-  warmup_steps : Int,
-  steps : Int,
-  batch_size : Int,
+  warmup_steps : Int32,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[TransformerLmStepMetric] {
   transformer_train_lm_profile_steps_from_ids_impl(
     all_ids, config, warmup_steps, steps, batch_size, lr, seed, true,
@@ -2324,11 +2325,11 @@ pub fn transformer_train_lm_profile_steps_ids_adamw(
 pub fn transformer_train_lm_profile_steps(
   text : String,
   config : TransformerConfig,
-  warmup_steps : Int,
-  steps : Int,
-  batch_size : Int,
+  warmup_steps : Int32,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[TransformerLmStepMetric] {
   transformer_train_lm_profile_steps_impl(
     text, config, warmup_steps, steps, batch_size, lr, seed, false,
@@ -2340,11 +2341,11 @@ pub fn transformer_train_lm_profile_steps(
 pub fn transformer_train_lm_profile_steps_adamw(
   text : String,
   config : TransformerConfig,
-  warmup_steps : Int,
-  steps : Int,
-  batch_size : Int,
+  warmup_steps : Int32,
+  steps : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[TransformerLmStepMetric] {
   transformer_train_lm_profile_steps_impl(
     text, config, warmup_steps, steps, batch_size, lr, seed, true,
@@ -2357,9 +2358,9 @@ pub fn transformer_train_lm_profile_steps_adamw(
 pub fn transformer_train(
   text : String,
   config : TransformerConfig,
-  epochs : Int,
+  epochs : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[Float] {
   transformer_train_lm_steps(text, config, epochs, 1 << 30, lr, seed)
 }

@@ -1,5 +1,5 @@
 ///|
-fn push_u32_be(buf : Array[Byte], value : Int) -> Unit {
+fn push_u32_be(buf : Array[Byte], value : Int32) -> Unit {
   buf.push(((value >> 24) & 0xff).to_byte())
   buf.push(((value >> 16) & 0xff).to_byte())
   buf.push(((value >> 8) & 0xff).to_byte())
@@ -13,10 +13,10 @@ test "mnist_parse_images" {
   push_u32_be(buf, 2)
   push_u32_be(buf, 2)
   push_u32_be(buf, 1)
-  buf.push(Int::to_byte(1))
-  buf.push(Int::to_byte(2))
-  buf.push(Int::to_byte(3))
-  buf.push(Int::to_byte(4))
+  buf.push(Int32::to_byte(1))
+  buf.push(Int32::to_byte(2))
+  buf.push(Int32::to_byte(3))
+  buf.push(Int32::to_byte(4))
   let bytes = Bytes::from_array(buf)
   match mnist_read_images(bytes) {
     Ok(images) => {
@@ -35,8 +35,8 @@ test "mnist_parse_labels" {
   let buf : Array[Byte] = []
   push_u32_be(buf, 2049)
   push_u32_be(buf, 2)
-  buf.push(Int::to_byte(3))
-  buf.push(Int::to_byte(7))
+  buf.push(Int32::to_byte(3))
+  buf.push(Int32::to_byte(7))
   let bytes = Bytes::from_array(buf)
   match mnist_read_labels(bytes) {
     Ok(labels) => {

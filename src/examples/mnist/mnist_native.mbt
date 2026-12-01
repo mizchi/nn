@@ -2,16 +2,17 @@
 using @nn {type MnistError}
 
 ///|
+#derive(Show, Eq)
 pub struct MnistDataset {
   images : @nn.MnistImages
   labels : @nn.MnistLabels
-} derive(Show, Eq)
+}
 
 ///|
 pub async fn mnist_load_images(
   path : String,
 ) -> Result[@nn.MnistImages, MnistError] {
-  let data_result = try? @afs.read_file(path)
+  let data_result = Ok(@afs.read_file(path)) catch { error => Err(error) }
   match data_result {
     Ok(data) => {
       let bytes = data.binary()
@@ -25,7 +26,7 @@ pub async fn mnist_load_images(
 pub async fn mnist_load_labels(
   path : String,
 ) -> Result[@nn.MnistLabels, MnistError] {
-  let data_result = try? @afs.read_file(path)
+  let data_result = Ok(@afs.read_file(path)) catch { error => Err(error) }
   match data_result {
     Ok(data) => {
       let bytes = data.binary()
@@ -44,7 +45,7 @@ pub async fn mnist_load_dataset(
   match images {
     Ok(img) =>
       match mnist_load_labels(labels_path) {
-        Ok(lbl) => Ok({ images: img, labels: lbl })
+        Ok(lbl) => Ok({ images: img, labels: lbl, })
         Err(err) => Err(err)
       }
     Err(err) => Err(err)
@@ -55,7 +56,7 @@ pub async fn mnist_load_dataset(
 pub async fn mnist_load_mlp_dataset(
   images_path : String,
   labels_path : String,
-  limit : Int?,
+  limit : Int32?,
 ) -> Result[@nn.MlpDataset, MnistError] {
   let dataset = mnist_load_dataset(images_path, labels_path)
   match dataset {

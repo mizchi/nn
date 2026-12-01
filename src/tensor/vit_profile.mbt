@@ -93,7 +93,7 @@ pub fn vit_profile_result_print(r : VitProfileResult) -> Unit {
 ///|
 pub fn vit_profile_step(
   images : Tensor,
-  labels : Array[Int],
+  labels : Array[Int32],
   params : VitParams,
   grads : VitGrads,
   config : VitConfig,

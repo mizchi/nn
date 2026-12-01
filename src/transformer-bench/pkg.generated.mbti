@@ -2,40 +2,35 @@
 package "mizchi/nn/transformer-bench"
 
 // Values
-pub async fn load_token_ids_from_shards(LmTokenShardsMeta, Int?, Int?) -> Result[Array[Int], String]
+pub async fn load_token_ids_from_shards(LmTokenShardsMeta, Int32?, Int32?) -> Result[Array[Int32], String]
 
 pub async fn load_token_shards_meta(String) -> Result[LmTokenShardsMeta, String]
 
 // Errors
 
 // Types and methods
+#derive(Eq, Show)
 type BenchArgs
-pub impl Eq for BenchArgs
-pub impl Show for BenchArgs
 
+#derive(Eq, Show)
 type BenchCorpus
-pub impl Eq for BenchCorpus
-pub impl Show for BenchCorpus
 
+#derive(Eq, Show)
 pub struct LmTokenShard {
   file : String
-  tokens : Int
+  tokens : Int32
 }
-pub impl Eq for LmTokenShard
-pub impl Show for LmTokenShard
 
+#derive(Eq, Show)
 pub struct LmTokenShardsMeta {
   meta_path : String
   base_dir : String
   dtype : String
-  n_vocab : Int
-  total_tokens : Int
+  n_vocab : Int32
+  total_tokens : Int32
   shards : Array[LmTokenShard]
 }
-pub impl Eq for LmTokenShardsMeta
-pub impl Show for LmTokenShardsMeta
 
 // Type aliases
 
 // Traits
-

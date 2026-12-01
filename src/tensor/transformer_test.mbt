@@ -5,7 +5,7 @@ test "embedding" {
   let w_shape = shape_new([3, 2]).unwrap()
   let weight = tensor_new(w_shape, [f(10), f(11), f(20), f(21), f(30), f(31)]).unwrap()
   // indices: [[0, 2], [1, 0]]  (batch=2, seq=2)
-  let indices : Array[Array[Int]] = [[0, 2], [1, 0]]
+  let indices : Array[Array[Int32]] = [[0, 2], [1, 0]]
   let out = embedding(indices, weight)
   inspect(out.dim(0), content="2")
   inspect(out.dim(1), content="2")
@@ -101,7 +101,7 @@ test "transformer_forward" {
     vocab_size, d_model, num_heads, num_layers, d_ff, max_seq_len,
   ).unwrap()
   let params = transformer_init_params(config, 123)
-  let tokens : Array[Array[Int]] = [[1, 2, 3]]
+  let tokens : Array[Array[Int32]] = [[1, 2, 3]]
   let mask = causal_mask(3).unwrap()
   let logits = transformer_forward(tokens, params, config, Some(mask)).unwrap()
   // logits: [batch=1, seq=3, vocab_size=8]
@@ -114,7 +114,7 @@ test "transformer_forward" {
 test "transformer_forward_generates_different_logits_per_position" {
   let config = transformer_config(8, 4, 2, 1, 8, 16).unwrap()
   let params = transformer_init_params(config, 42)
-  let tokens : Array[Array[Int]] = [[0, 1, 2]]
+  let tokens : Array[Array[Int32]] = [[0, 1, 2]]
   let logits = transformer_forward(tokens, params, config, None).unwrap()
   // Different positions should produce different logits
   let pos0_0 = logits.at3(0, 0, 0)

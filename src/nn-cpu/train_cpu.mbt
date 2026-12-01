@@ -3,7 +3,7 @@ fn forward_single(
   spec : @nn.MlpSpec,
   params : @nn.MlpParams,
   dataset : @nn.MlpDataset,
-  index : Int,
+  index : Int32,
   hidden : Array[Float],
   logits : Array[Float],
 ) -> Unit {
@@ -62,19 +62,19 @@ pub fn mlp_eval(
 }
 
 ///|
-fn lcg_next(state : UInt) -> UInt {
-  let a = Int::reinterpret_as_uint(1664525)
-  let c = Int::reinterpret_as_uint(1013904223)
+fn lcg_next(state : UInt32) -> UInt32 {
+  let a = Int32::reinterpret_as_uint(1664525)
+  let c = Int32::reinterpret_as_uint(1013904223)
   state * a + c
 }
 
 ///|
-fn shuffle_indices(indices : Array[Int], seed : Int) -> Unit {
-  let mut state = Int::reinterpret_as_uint(seed)
+fn shuffle_indices(indices : Array[Int32], seed : Int32) -> Unit {
+  let mut state = Int32::reinterpret_as_uint(seed)
   let mut i = indices.length() - 1
   while i > 0 {
     state = lcg_next(state)
-    let j = (state % Int::reinterpret_as_uint(i + 1)).reinterpret_as_int()
+    let j = (state % Int32::reinterpret_as_uint(i + 1)).reinterpret_as_int()
     let tmp = indices[i]
     indices[i] = indices[j]
     indices[j] = tmp

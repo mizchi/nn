@@ -28,7 +28,7 @@ test "jsonl_step_event_line_is_valid_json" {
   let kind : String = @json.from_json(obj["kind"]) catch {
     err => fail("decode kind error: " + err.to_string())
   }
-  let step : Int = @json.from_json(obj["step"]) catch {
+  let step : Int32 = @json.from_json(obj["step"]) catch {
     err => fail("decode step error: " + err.to_string())
   }
   inspect(kind, content="step")

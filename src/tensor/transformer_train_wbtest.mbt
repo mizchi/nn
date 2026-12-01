@@ -1431,10 +1431,10 @@ test "trained_model_generates_learned_pattern" {
   let grads = transformer_zero_grads(config)
   let all_ids = tokenizer.encode(text)
   let seq_len = 8 // training window size (< max_seq_len)
-  let inputs : Array[Array[Int]] = []
-  let targets : Array[Int] = []
+  let inputs : Array[Array[Int32]] = []
+  let targets : Array[Int32] = []
   for i = 0; i + seq_len < all_ids.length(); i = i + 1 {
-    let input_seq : Array[Int] = []
+    let input_seq : Array[Int32] = []
     for j = 0; j < seq_len; j = j + 1 {
       input_seq.push(all_ids[i + j])
     }

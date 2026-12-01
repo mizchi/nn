@@ -3,9 +3,9 @@
 pub fn generate_greedy(
   params : TransformerParams,
   config : TransformerConfig,
-  prompt_ids : Array[Int],
-  max_len : Int,
-) -> Result[Array[Int], String] {
+  prompt_ids : Array[Int32],
+  max_len : Int32,
+) -> Result[Array[Int32], String] {
   let ids = prompt_ids.copy()
   for _step = 0; _step < max_len; _step = _step + 1 {
     let seq_len = ids.length()
@@ -13,7 +13,7 @@ pub fn generate_greedy(
       break
     }
     // Build batch input [1, seq_len]
-    let tokens : Array[Array[Int]] = [ids]
+    let tokens : Array[Array[Int32]] = [ids]
     let mask = match causal_mask(seq_len) {
       Ok(m) => m
       Err(e) => return Err(e)
@@ -40,11 +40,11 @@ pub fn generate_greedy(
 pub fn generate_with_temperature(
   params : TransformerParams,
   config : TransformerConfig,
-  prompt_ids : Array[Int],
-  max_len : Int,
+  prompt_ids : Array[Int32],
+  max_len : Int32,
   temperature : Float,
-  seed : Int,
-) -> Result[Array[Int], String] {
+  seed : Int32,
+) -> Result[Array[Int32], String] {
   let ids = prompt_ids.copy()
   let mut rng = seed
   for _step = 0; _step < max_len; _step = _step + 1 {
@@ -52,7 +52,7 @@ pub fn generate_with_temperature(
     if seq_len >= config.max_seq_len {
       break
     }
-    let tokens : Array[Array[Int]] = [ids]
+    let tokens : Array[Array[Int32]] = [ids]
     let mask = match causal_mask(seq_len) {
       Ok(m) => m
       Err(e) => return Err(e)

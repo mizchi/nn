@@ -10,15 +10,12 @@ type EvalBackend
 
 type EvalReport
 
+#derive(Eq, Show)
 type InferArgs
-pub impl Eq for InferArgs
-pub impl Show for InferArgs
 
+#derive(Eq, Show)
 type InferBackend
-pub impl Eq for InferBackend
-pub impl Show for InferBackend
 
 // Type aliases
 
 // Traits
-

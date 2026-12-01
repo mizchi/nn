@@ -17,14 +17,12 @@ pub fn mlp_train(@nn.MlpSpec, @nn.MlpParams, @nn.MlpDataset, @nn.MlpTrainConfig)
 // Errors
 
 // Types and methods
+#derive(Eq, Show)
 pub struct MlpCpuResult {
   hidden : Array[Float]
   output : Array[Float]
 }
-pub impl Eq for MlpCpuResult
-pub impl Show for MlpCpuResult
 
 // Type aliases
 
 // Traits
-

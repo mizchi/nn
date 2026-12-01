@@ -1,26 +1,27 @@
 ///|
 /// TransformerSpec for GPU execution
+#derive(Show, Eq)
 pub struct TransformerSpec {
-  vocab_size : Int
-  d_model : Int
-  num_heads : Int
-  num_layers : Int
-  d_ff : Int
-  max_seq_len : Int
-  batch_size : Int
-  seq_len : Int
-} derive(Show, Eq)
+  vocab_size : Int32
+  d_model : Int32
+  num_heads : Int32
+  num_layers : Int32
+  d_ff : Int32
+  max_seq_len : Int32
+  batch_size : Int32
+  seq_len : Int32
+}
 
 ///|
 pub fn transformer_spec_new(
-  vocab_size : Int,
-  d_model : Int,
-  num_heads : Int,
-  num_layers : Int,
-  d_ff : Int,
-  max_seq_len : Int,
-  batch_size : Int,
-  seq_len : Int,
+  vocab_size : Int32,
+  d_model : Int32,
+  num_heads : Int32,
+  num_layers : Int32,
+  d_ff : Int32,
+  max_seq_len : Int32,
+  batch_size : Int32,
+  seq_len : Int32,
 ) -> Result[TransformerSpec, MlpError] {
   if vocab_size <= 0 {
     return Err(InvalidSpec("vocab_size must be > 0"))
@@ -65,47 +66,48 @@ pub fn transformer_spec_new(
 }
 
 ///|
-fn transformer_d_k(spec : TransformerSpec) -> Int {
+fn transformer_d_k(spec : TransformerSpec) -> Int32 {
   spec.d_model / spec.num_heads
 }
 
 ///|
 /// Buffer sizes for transformer GPU execution
+#derive(Show, Eq)
 pub struct TransformerGpuBufferPlan {
   // Parameter buffers (read-only)
-  token_embedding_bytes : Int
-  pos_embedding_bytes : Int
-  causal_mask_bytes : Int
+  token_embedding_bytes : Int32
+  pos_embedding_bytes : Int32
+  causal_mask_bytes : Int32
   // Per-layer parameter bytes (same for all layers)
-  ln1_gamma_bytes : Int
-  ln1_beta_bytes : Int
-  w_q_bytes : Int
-  w_k_bytes : Int
-  w_v_bytes : Int
-  w_o_bytes : Int
-  ln2_gamma_bytes : Int
-  ln2_beta_bytes : Int
-  ff_w1_bytes : Int
-  ff_b1_bytes : Int
-  ff_w2_bytes : Int
-  ff_b2_bytes : Int
+  ln1_gamma_bytes : Int32
+  ln1_beta_bytes : Int32
+  w_q_bytes : Int32
+  w_k_bytes : Int32
+  w_v_bytes : Int32
+  w_o_bytes : Int32
+  ln2_gamma_bytes : Int32
+  ln2_beta_bytes : Int32
+  ff_w1_bytes : Int32
+  ff_b1_bytes : Int32
+  ff_w2_bytes : Int32
+  ff_b2_bytes : Int32
   // Final layer norm + lm_head
-  ln_final_gamma_bytes : Int
-  ln_final_beta_bytes : Int
-  lm_head_bytes : Int
+  ln_final_gamma_bytes : Int32
+  ln_final_beta_bytes : Int32
+  lm_head_bytes : Int32
   // Activation buffers (read-write)
-  tokens_in_bytes : Int
-  x_bytes : Int
-  x_tmp_bytes : Int
-  x_residual_bytes : Int
-  q_bytes : Int
-  k_bytes : Int
-  v_bytes : Int
-  attn_out_bytes : Int
-  attn_proj_bytes : Int
-  ff_h_bytes : Int
-  logits_bytes : Int
-} derive(Show, Eq)
+  tokens_in_bytes : Int32
+  x_bytes : Int32
+  x_tmp_bytes : Int32
+  x_residual_bytes : Int32
+  q_bytes : Int32
+  k_bytes : Int32
+  v_bytes : Int32
+  attn_out_bytes : Int32
+  attn_proj_bytes : Int32
+  ff_h_bytes : Int32
+  logits_bytes : Int32
+}
 
 ///|
 pub fn transformer_plan_buffers(
@@ -259,37 +261,38 @@ pub fn transformer_plan_resources(
 
 ///|
 /// Dispatch plan for transformer GPU execution
+#derive(Show, Eq)
 pub struct TransformerGpuDispatchPlan {
-  workgroup_size : Int
+  workgroup_size : Int32
   // Embedding
-  embedding_dispatch_x : Int
+  embedding_dispatch_x : Int32
   // Element-wise (add, gelu, copy)
-  add_pos_dispatch_x : Int
+  add_pos_dispatch_x : Int32
   // Per hidden state element
-  x_elementwise_dispatch_x : Int
+  x_elementwise_dispatch_x : Int32
   // LayerNorm
-  layer_norm_dispatch_x : Int
+  layer_norm_dispatch_x : Int32
   // Batched matmul (tiled) for attention projections
-  attn_proj_dispatch_x : Int
+  attn_proj_dispatch_x : Int32
   // Batched matmul for output projection
-  out_proj_dispatch_x : Int
+  out_proj_dispatch_x : Int32
   // FFN matmul dispatch
-  ffn_up_dispatch_x : Int
-  ffn_down_dispatch_x : Int
+  ffn_up_dispatch_x : Int32
+  ffn_down_dispatch_x : Int32
   // Reshape
-  reshape_dispatch_x : Int
+  reshape_dispatch_x : Int32
   // Attention core
-  attention_dispatch_x : Int
+  attention_dispatch_x : Int32
   // LM head
-  lm_head_dispatch_x : Int
+  lm_head_dispatch_x : Int32
   // FFN element-wise
-  ff_h_elementwise_dispatch_x : Int
-} derive(Show, Eq)
+  ff_h_elementwise_dispatch_x : Int32
+}
 
 ///|
 pub fn transformer_dispatch_plan(
   spec : TransformerSpec,
-  workgroup_size : Int,
+  workgroup_size : Int32,
 ) -> Result[TransformerGpuDispatchPlan, MlpError] {
   if workgroup_size <= 0 {
     return Err(InvalidSpec("workgroup_size must be > 0"))
@@ -321,6 +324,7 @@ pub fn transformer_dispatch_plan(
 
 ///|
 /// Shader plan for transformer GPU execution
+#derive(Show, Eq)
 pub struct TransformerGpuShaderPlan {
   embedding_lookup_wgsl : String
   add_vectors_wgsl : String
@@ -336,12 +340,12 @@ pub struct TransformerGpuShaderPlan {
   reshape_from_heads_wgsl : String
   attention_core_wgsl : String
   copy_wgsl : String
-} derive(Show, Eq)
+}
 
 ///|
 pub fn transformer_shader_plan(
   spec : TransformerSpec,
-  workgroup_size : Int,
+  workgroup_size : Int32,
 ) -> Result[TransformerGpuShaderPlan, MlpError] {
   if workgroup_size <= 0 {
     return Err(InvalidSpec("workgroup_size must be > 0"))

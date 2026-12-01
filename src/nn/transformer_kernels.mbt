@@ -3,7 +3,7 @@
 /// Each workgroup thread handles one (batch, seq) position
 fn wgsl_embedding_lookup(
   spec : TransformerSpec,
-  workgroup_size : Int,
+  workgroup_size : Int32,
 ) -> String {
   let total = u32_lit(spec.batch_size * spec.seq_len)
   let d_model = u32_lit(spec.d_model)
@@ -32,7 +32,7 @@ fn wgsl_embedding_lookup(
 
 ///|
 /// Element-wise vector addition: c[i] = a[i] + b[i]
-fn wgsl_add_vectors(total : Int, workgroup_size : Int) -> String {
+fn wgsl_add_vectors(total : Int32, workgroup_size : Int32) -> String {
   let n = u32_lit(total)
   let ws = workgroup_size.to_string()
   let s0 = "// Transformer: element-wise add\n"
@@ -51,7 +51,7 @@ fn wgsl_add_vectors(total : Int, workgroup_size : Int) -> String {
 
 ///|
 /// GELU activation: x * 0.5 * (1 + tanh(sqrt(2/pi) * (x + 0.044715 * x^3)))
-fn wgsl_gelu(total : Int, workgroup_size : Int) -> String {
+fn wgsl_gelu(total : Int32, workgroup_size : Int32) -> String {
   let n = u32_lit(total)
   let ws = workgroup_size.to_string()
   let s0 = "// Transformer: GELU activation\n"
@@ -72,7 +72,11 @@ fn wgsl_gelu(total : Int, workgroup_size : Int) -> String {
 
 ///|
 /// Add bias: x[i * dim + j] += bias[j]
-fn wgsl_add_bias(batch_seq : Int, dim : Int, workgroup_size : Int) -> String {
+fn wgsl_add_bias(
+  batch_seq : Int32,
+  dim : Int32,
+  workgroup_size : Int32,
+) -> String {
   let total = u32_lit(batch_seq * dim)
   let d = u32_lit(dim)
   let ws = workgroup_size.to_string()
@@ -93,7 +97,7 @@ fn wgsl_add_bias(batch_seq : Int, dim : Int, workgroup_size : Int) -> String {
 
 ///|
 /// Copy buffer: dst[i] = src[i]
-fn wgsl_copy(total : Int, workgroup_size : Int) -> String {
+fn wgsl_copy(total : Int32, workgroup_size : Int32) -> String {
   let n = u32_lit(total)
   let ws = workgroup_size.to_string()
   let s0 = "// Transformer: buffer copy\n"
@@ -113,10 +117,10 @@ fn wgsl_copy(total : Int, workgroup_size : Int) -> String {
 /// LayerNorm: for each (batch, seq) position, normalize across d_model
 /// Each thread handles one (batch, seq) position
 fn wgsl_layer_norm(
-  batch_seq : Int,
-  d_model : Int,
+  batch_seq : Int32,
+  d_model : Int32,
   eps : Float,
-  workgroup_size : Int,
+  workgroup_size : Int32,
 ) -> String {
   let bs = u32_lit(batch_seq)
   let dm = u32_lit(d_model)
@@ -163,10 +167,10 @@ fn wgsl_layer_norm(
 /// Each thread computes one output element
 /// input: [batch_seq, in_dim], weight: [in_dim, out_dim], output: [batch_seq, out_dim]
 fn wgsl_batched_matmul(
-  batch_seq : Int,
-  in_dim : Int,
-  out_dim : Int,
-  workgroup_size : Int,
+  batch_seq : Int32,
+  in_dim : Int32,
+  out_dim : Int32,
+  workgroup_size : Int32,
 ) -> String {
   let total = u32_lit(batch_seq * out_dim)
   let in_d = u32_lit(in_dim)
@@ -200,11 +204,11 @@ fn wgsl_batched_matmul(
 /// Reshape for heads: [batch, seq, d_model] -> [batch, heads, seq, d_k]
 /// where d_model = heads * d_k
 fn wgsl_reshape_for_heads(
-  batch : Int,
-  seq : Int,
-  heads : Int,
-  d_k : Int,
-  workgroup_size : Int,
+  batch : Int32,
+  seq : Int32,
+  heads : Int32,
+  d_k : Int32,
+  workgroup_size : Int32,
 ) -> String {
   let total = u32_lit(batch * heads * seq * d_k)
   let seq_u = u32_lit(seq)
@@ -240,11 +244,11 @@ fn wgsl_reshape_for_heads(
 ///|
 /// Reshape from heads: [batch, heads, seq, d_k] -> [batch, seq, d_model]
 fn wgsl_reshape_from_heads(
-  batch : Int,
-  seq : Int,
-  heads : Int,
-  d_k : Int,
-  workgroup_size : Int,
+  batch : Int32,
+  seq : Int32,
+  heads : Int32,
+  d_k : Int32,
+  workgroup_size : Int32,
 ) -> String {
   let total = u32_lit(batch * seq * heads * d_k)
   let seq_u = u32_lit(seq)
@@ -287,12 +291,12 @@ fn wgsl_reshape_from_heads(
 /// mask: [seq_q, seq_k] (causal mask, shared across batch/heads)
 /// output: [batch, heads, seq_q, d_k]
 fn wgsl_attention_core(
-  batch : Int,
-  heads : Int,
-  seq_q : Int,
-  seq_k : Int,
-  d_k : Int,
-  workgroup_size : Int,
+  batch : Int32,
+  heads : Int32,
+  seq_q : Int32,
+  seq_k : Int32,
+  d_k : Int32,
+  workgroup_size : Int32,
 ) -> String {
   let total = u32_lit(batch * heads * seq_q)
   let seq_q_u = u32_lit(seq_q)

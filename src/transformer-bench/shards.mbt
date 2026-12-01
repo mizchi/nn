@@ -1,18 +1,20 @@
 ///|
+#derive(Show, Eq)
 pub struct LmTokenShard {
   file : String
-  tokens : Int
-} derive(Show, Eq)
+  tokens : Int32
+}
 
 ///|
+#derive(Show, Eq)
 pub struct LmTokenShardsMeta {
   meta_path : String
   base_dir : String
   dtype : String
-  n_vocab : Int
-  total_tokens : Int
+  n_vocab : Int32
+  total_tokens : Int32
   shards : Array[LmTokenShard]
-} derive(Show, Eq)
+}
 
 ///|
 fn dirname(path : String) -> String {
@@ -46,7 +48,7 @@ fn json_get_string(
 ) -> Result[String, String] {
   match json_get(obj, key) {
     Ok(v) => {
-      let r = try? @json.from_json(v)
+      let r = Ok(@json.from_json(v)) catch { error => Err(error) }
       match r {
         Ok(s) => Ok(s)
         Err(err) => Err("invalid string at key=" + key + ": " + err.to_string())
@@ -57,10 +59,10 @@ fn json_get_string(
 }
 
 ///|
-fn json_get_int(obj : Map[String, Json], key : String) -> Result[Int, String] {
+fn json_get_int(obj : Map[String, Json], key : String) -> Result[Int32, String] {
   match json_get(obj, key) {
     Ok(v) => {
-      let r = try? @json.from_json(v)
+      let r = Ok(@json.from_json(v)) catch { error => Err(error) }
       match r {
         Ok(n) => Ok(n)
         Err(err) => Err("invalid int at key=" + key + ": " + err.to_string())
@@ -77,7 +79,7 @@ fn json_get_array(
 ) -> Result[Array[Json], String] {
   match json_get(obj, key) {
     Ok(v) => {
-      let r = try? @json.from_json(v)
+      let r = Ok(@json.from_json(v)) catch { error => Err(error) }
       match r {
         Ok(arr) => Ok(arr)
         Err(err) => Err("invalid array at key=" + key + ": " + err.to_string())
@@ -98,13 +100,15 @@ fn bytes_ascii_to_string(bytes : Bytes) -> String {
 
 ///|
 async fn load_json_file(path : String) -> Result[Json, String] {
-  let read_result = try? @afs.read_file(path)
+  let read_result = Ok(@afs.read_file(path)) catch { error => Err(error) }
   let data = match read_result {
     Ok(v) => v
     Err(err) => return Err("failed to read " + path + ": " + err.to_string())
   }
   let text = bytes_ascii_to_string(data.binary())
-  let parsed = try? @json.parse(text.to_string_view())
+  let parsed = Ok(@json.parse(text.to_string_view())) catch {
+    error => Err(error)
+  }
   match parsed {
     Ok(v) => Ok(v)
     Err(err) => Err("failed to parse json " + path + ": " + err.to_string())
@@ -119,7 +123,7 @@ pub async fn load_token_shards_meta(
     Ok(v) => v
     Err(msg) => return Err(msg)
   }
-  let obj_result = try? @json.from_json(json)
+  let obj_result = Ok(@json.from_json(json)) catch { error => Err(error) }
   let obj : Map[String, Json] = match obj_result {
     Ok(v) => v
     Err(err) =>
@@ -143,7 +147,9 @@ pub async fn load_token_shards_meta(
   }
   let shards : Array[LmTokenShard] = []
   for i = 0; i < shards_json.length(); i = i + 1 {
-    let shard_obj_result = try? @json.from_json(shards_json[i])
+    let shard_obj_result = Ok(@json.from_json(shards_json[i])) catch {
+      error => Err(error)
+    }
     let shard_obj : Map[String, Json] = match shard_obj_result {
       Ok(v) => v
       Err(err) =>
@@ -162,7 +168,7 @@ pub async fn load_token_shards_meta(
       Ok(v) => v
       Err(msg) => return Err(msg)
     }
-    shards.push({ file, tokens })
+    shards.push({ file, tokens, })
   }
   Ok({
     meta_path,
@@ -177,9 +183,9 @@ pub async fn load_token_shards_meta(
 ///|
 fn append_ids_u16(
   bytes : Bytes,
-  out : Array[Int],
-  remaining : Int?,
-) -> Result[Int, String] {
+  out : Array[Int32],
+  remaining : Int32?,
+) -> Result[Int32, String] {
   let nbytes = bytes.length()
   if nbytes % 2 != 0 {
     return Err("invalid uint16 shard bytes length: " + nbytes.to_string())
@@ -200,9 +206,9 @@ fn append_ids_u16(
 ///|
 fn append_ids_u32(
   bytes : Bytes,
-  out : Array[Int],
-  remaining : Int?,
-) -> Result[Int, String] {
+  out : Array[Int32],
+  remaining : Int32?,
+) -> Result[Int32, String] {
   let nbytes = bytes.length()
   if nbytes % 4 != 0 {
     return Err("invalid uint32 shard bytes length: " + nbytes.to_string())
@@ -226,9 +232,9 @@ fn append_ids_u32(
 ///|
 pub async fn load_token_ids_from_shards(
   meta : LmTokenShardsMeta,
-  max_shards : Int?,
-  max_tokens : Int?,
-) -> Result[Array[Int], String] {
+  max_shards : Int32?,
+  max_tokens : Int32?,
+) -> Result[Array[Int32], String] {
   let shard_limit = match max_shards {
     Some(v) =>
       if v <= 0 {
@@ -244,7 +250,7 @@ pub async fn load_token_ids_from_shards(
     Some(v) => if v <= 0 { Some(0) } else { Some(v) }
     None => None
   }
-  let ids : Array[Int] = []
+  let ids : Array[Int32] = []
   for i = 0; i < shard_limit; i = i + 1 {
     match remaining {
       Some(0) => break
@@ -253,7 +259,7 @@ pub async fn load_token_ids_from_shards(
     }
     let shard = meta.shards[i]
     let path = path_join(meta.base_dir, shard.file)
-    let read_result = try? @afs.read_file(path)
+    let read_result = Ok(@afs.read_file(path)) catch { error => Err(error) }
     let data = match read_result {
       Ok(v) => v
       Err(err) =>

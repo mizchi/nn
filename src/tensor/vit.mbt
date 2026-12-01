@@ -1,28 +1,28 @@
 ///|
 /// ViT (Vision Transformer) configuration
 pub struct VitConfig {
-  image_size : Int // 28 for MNIST
-  patch_size : Int // 7
-  num_patches : Int // (28/7)^2 = 16
-  seq_len : Int // num_patches + 1 (CLS) = 17
-  patch_dim : Int // patch_size^2 = 49
-  d_model : Int // 64
-  num_heads : Int // 4
-  num_layers : Int // 2
-  d_ff : Int // 128
-  num_classes : Int // 10
+  image_size : Int32 // 28 for MNIST
+  patch_size : Int32 // 7
+  num_patches : Int32 // (28/7)^2 = 16
+  seq_len : Int32 // num_patches + 1 (CLS) = 17
+  patch_dim : Int32 // patch_size^2 = 49
+  d_model : Int32 // 64
+  num_heads : Int32 // 4
+  num_layers : Int32 // 2
+  d_ff : Int32 // 128
+  num_classes : Int32 // 10
   eps : Float
 }
 
 ///|
 pub fn vit_config(
-  image_size : Int,
-  patch_size : Int,
-  d_model : Int,
-  num_heads : Int,
-  num_layers : Int,
-  d_ff : Int,
-  num_classes : Int,
+  image_size : Int32,
+  patch_size : Int32,
+  d_model : Int32,
+  num_heads : Int32,
+  num_layers : Int32,
+  d_ff : Int32,
+  num_classes : Int32,
 ) -> Result[VitConfig, String] {
   if image_size % patch_size != 0 {
     return Err("image_size must be divisible by patch_size")
@@ -62,7 +62,7 @@ pub(all) struct VitParams {
 }
 
 ///|
-pub fn vit_init_params(config : VitConfig, seed : Int) -> VitParams {
+pub fn vit_init_params(config : VitConfig, seed : Int32) -> VitParams {
   let mut rng = seed
   let next_float = fn() -> Float {
     rng = rng * 1103515245 + 12345
@@ -75,10 +75,10 @@ pub fn vit_init_params(config : VitConfig, seed : Int) -> VitParams {
     for i = 0; i < n; i = i + 1 {
       data[i] = next_float()
     }
-    Tensor::{ data, shape, offset: 0, strides: shape.strides() }
+    Tensor::{ data, shape, offset: 0, strides: shape.strides(), }
   }
-  let ones = fn(n : Int) -> Tensor { tensor_ones(shape_new_unchecked([n])) }
-  let zeros = fn(n : Int) -> Tensor { tensor_zeros(shape_new_unchecked([n])) }
+  let ones = fn(n : Int32) -> Tensor { tensor_ones(shape_new_unchecked([n])) }
+  let zeros = fn(n : Int32) -> Tensor { tensor_zeros(shape_new_unchecked([n])) }
   let d = config.d_model
   let d_ff = config.d_ff
   let patch_proj_w = init_tensor(shape_new_unchecked([config.patch_dim, d]))
@@ -155,7 +155,11 @@ pub fn extract_patches(images : Tensor, config : VitConfig) -> Tensor {
 ///|
 /// Prepend CLS token to patch sequence
 /// x: [batch, num_patches, d_model] -> [batch, num_patches+1, d_model]
-pub fn prepend_cls_token(x : Tensor, cls_token : Tensor, batch : Int) -> Tensor {
+pub fn prepend_cls_token(
+  x : Tensor,
+  cls_token : Tensor,
+  batch : Int32,
+) -> Tensor {
   let num_patches = x.dim(1)
   let d_model = x.dim(2)
   let seq_len = num_patches + 1
@@ -284,8 +288,8 @@ pub fn vit_eval(
   images : Tensor,
   params : VitParams,
   config : VitConfig,
-  labels : Array[Int],
-  count : Int,
+  labels : Array[Int32],
+  count : Int32,
 ) -> Result[(Float, Float), String] {
   let logits = match vit_forward(images, params, config) {
     Ok(t) => t

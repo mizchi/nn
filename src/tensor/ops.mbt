@@ -304,7 +304,7 @@ pub fn tensor_layer_norm(
 
 ///|
 /// Sum along a dimension
-pub fn tensor_sum(t : Tensor, dim : Int) -> Result[Tensor, String] {
+pub fn tensor_sum(t : Tensor, dim : Int32) -> Result[Tensor, String] {
   let n = t.ndim()
   let d = if dim < 0 { n + dim } else { dim }
   if d < 0 || d >= n {
@@ -318,9 +318,9 @@ pub fn tensor_sum(t : Tensor, dim : Int) -> Result[Tensor, String] {
     }
   })
   let new_shape = if new_dims.length() == 0 {
-    Shape::{ dims: [1] }
+    Shape::{ dims: [1], }
   } else {
-    Shape::{ dims: new_dims }
+    Shape::{ dims: new_dims, }
   }
   let tc = t.contiguous()
   let result = FixedArray::make(new_shape.numel(), Float::from_int(0))
@@ -330,7 +330,7 @@ pub fn tensor_sum(t : Tensor, dim : Int) -> Result[Tensor, String] {
 }
 
 ///|
-fn sum_along_dim(src : Tensor, dst : FixedArray[Float], dim : Int) -> Unit {
+fn sum_along_dim(src : Tensor, dst : FixedArray[Float], dim : Int32) -> Unit {
   let n = src.ndim()
   if n == 1 {
     let mut sum = Float::from_int(0)
@@ -415,7 +415,7 @@ pub fn tensor_log_softmax(t : Tensor) -> Result[Tensor, String] {
 /// Returns average negative log-likelihood
 pub fn tensor_cross_entropy(
   logits : Tensor,
-  labels : Array[Int],
+  labels : Array[Int32],
 ) -> Result[Float, String] {
   if logits.ndim() != 2 {
     return Err("cross_entropy expects 2D logits [batch, vocab_size]")
@@ -437,7 +437,7 @@ pub fn tensor_cross_entropy(
 
 ///|
 /// Argmax of a 1D tensor
-pub fn tensor_argmax(t : Tensor) -> Int {
+pub fn tensor_argmax(t : Tensor) -> Int32 {
   let tc = t.contiguous()
   let mut best = 0
   let mut best_val = tc.data[0]
@@ -452,7 +452,7 @@ pub fn tensor_argmax(t : Tensor) -> Int {
 
 ///|
 /// Mean along a dimension
-pub fn tensor_mean(t : Tensor, dim : Int) -> Result[Tensor, String] {
+pub fn tensor_mean(t : Tensor, dim : Int32) -> Result[Tensor, String] {
   let n = t.ndim()
   let d = if dim < 0 { n + dim } else { dim }
   if d < 0 || d >= n {

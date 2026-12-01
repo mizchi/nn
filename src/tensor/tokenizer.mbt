@@ -25,18 +25,21 @@ pub fn char_tokenizer_from_text(text : String) -> CharTokenizer {
   }
   // Sort characters by code point for deterministic ordering
   seen.sort_by(fn(a, b) { a.to_int().compare(b.to_int()) })
-  CharTokenizer::{ chars: seen }
+  CharTokenizer::{ chars: seen, }
 }
 
 ///|
-pub fn CharTokenizer::vocab_size(self : CharTokenizer) -> Int {
+pub fn CharTokenizer::vocab_size(self : CharTokenizer) -> Int32 {
   self.chars.length()
 }
 
 ///|
-pub fn CharTokenizer::encode(self : CharTokenizer, text : String) -> Array[Int] {
+pub fn CharTokenizer::encode(
+  self : CharTokenizer,
+  text : String,
+) -> Array[Int32] {
   let text_chars = text.to_array()
-  let result : Array[Int] = []
+  let result : Array[Int32] = []
   for i = 0; i < text_chars.length(); i = i + 1 {
     let c = text_chars[i]
     let mut idx = -1
@@ -54,7 +57,10 @@ pub fn CharTokenizer::encode(self : CharTokenizer, text : String) -> Array[Int] 
 }
 
 ///|
-pub fn CharTokenizer::decode(self : CharTokenizer, ids : Array[Int]) -> String {
+pub fn CharTokenizer::decode(
+  self : CharTokenizer,
+  ids : Array[Int32],
+) -> String {
   let buf = StringBuilder()
   for i = 0; i < ids.length(); i = i + 1 {
     let id = ids[i]

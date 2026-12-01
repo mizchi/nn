@@ -14,7 +14,7 @@ pub fn get_current_texture(Surface) -> Result[@nn.Texture, @nn.WgpuError]
 
 pub fn present(Surface) -> Result[Unit, @nn.WgpuError]
 
-pub fn surface_configuration_default(@nn.TextureFormat, Int, Int) -> SurfaceConfiguration
+pub fn surface_configuration_default(@nn.TextureFormat, Int32, Int32) -> SurfaceConfiguration
 
 // Errors
 
@@ -25,17 +25,15 @@ pub type NativeWindow
 #external
 pub type Surface
 
+#derive(Eq, Show)
 pub struct SurfaceConfiguration {
   format : @nn.TextureFormat
-  width : Int
-  height : Int
-  usage : Int
+  width : Int32
+  height : Int32
+  usage : Int32
   label : String?
 }
-pub impl Eq for SurfaceConfiguration
-pub impl Show for SurfaceConfiguration
 
 // Type aliases
 
 // Traits
-

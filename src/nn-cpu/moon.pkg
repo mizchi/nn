@@ -1,14 +1,10 @@
 import {
-  "mizchi/numbt" @numbt,
-  "mizchi/nn/nn" @nn,
+  "mizchi/numbt",
+  "mizchi/nn/nn",
 }
 
 import {
   "mizchi/nn" @wgpu,
 } for "test"
-
-options(
-  link: { "native": { "cc-link-flags": "-framework Accelerate" } },
-)
 
 supported_targets = "native"

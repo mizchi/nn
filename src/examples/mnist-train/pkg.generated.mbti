@@ -6,13 +6,11 @@ package "mizchi/nn/examples/mnist-train"
 // Errors
 
 // Types and methods
+#derive(Eq, Show)
 type TrainArgs
-pub impl Eq for TrainArgs
-pub impl Show for TrainArgs
 
+#derive(Eq, Show)
 type TrainBackend
-pub impl Eq for TrainBackend
-pub impl Show for TrainBackend
 
 type TrainReport
 
@@ -21,4 +19,3 @@ type TransformerLayerBufs
 // Type aliases
 
 // Traits
-

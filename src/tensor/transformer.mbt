@@ -1,23 +1,23 @@
 ///|
 /// Transformer configuration
 pub struct TransformerConfig {
-  vocab_size : Int
-  d_model : Int
-  num_heads : Int
-  num_layers : Int
-  d_ff : Int // Feed-forward hidden dimension (typically 4 * d_model)
-  max_seq_len : Int
+  vocab_size : Int32
+  d_model : Int32
+  num_heads : Int32
+  num_layers : Int32
+  d_ff : Int32 // Feed-forward hidden dimension (typically 4 * d_model)
+  max_seq_len : Int32
   eps : Float // LayerNorm epsilon
 }
 
 ///|
 pub fn transformer_config(
-  vocab_size : Int,
-  d_model : Int,
-  num_heads : Int,
-  num_layers : Int,
-  d_ff : Int,
-  max_seq_len : Int,
+  vocab_size : Int32,
+  d_model : Int32,
+  num_heads : Int32,
+  num_layers : Int32,
+  d_ff : Int32,
+  max_seq_len : Int32,
 ) -> Result[TransformerConfig, String] {
   if d_model % num_heads != 0 {
     return Err("d_model must be divisible by num_heads")
@@ -67,7 +67,7 @@ pub(all) struct TransformerParams {
 
 ///|
 /// Embedding lookup: indices [batch, seq] -> [batch, seq, d_model]
-pub fn embedding(indices : Array[Array[Int]], weight : Tensor) -> Tensor {
+pub fn embedding(indices : Array[Array[Int32]], weight : Tensor) -> Tensor {
   let batch = indices.length()
   let seq = indices[0].length()
   let d_model = weight.dim(1)
@@ -222,7 +222,7 @@ pub fn transformer_block(
 /// tokens: [batch, seq] as Array[Array[Int]]
 /// Returns logits: [batch, seq, vocab_size]
 pub fn transformer_forward(
-  tokens : Array[Array[Int]],
+  tokens : Array[Array[Int32]],
   params : TransformerParams,
   config : TransformerConfig,
   mask : Tensor?,
@@ -258,7 +258,7 @@ pub fn transformer_forward(
 /// Initialize transformer parameters with small random values (deterministic)
 pub fn transformer_init_params(
   config : TransformerConfig,
-  seed : Int,
+  seed : Int32,
 ) -> TransformerParams {
   let mut rng = seed
   let next_float = fn() -> Float {
@@ -274,13 +274,13 @@ pub fn transformer_init_params(
     for i = 0; i < n; i = i + 1 {
       data[i] = next_float()
     }
-    Tensor::{ data, shape, offset: 0, strides: shape.strides() }
+    Tensor::{ data, shape, offset: 0, strides: shape.strides(), }
   }
-  let ones = fn(n : Int) -> Tensor {
+  let ones = fn(n : Int32) -> Tensor {
     let shape = shape_new_unchecked([n])
     tensor_ones(shape)
   }
-  let zeros = fn(n : Int) -> Tensor {
+  let zeros = fn(n : Int32) -> Tensor {
     let shape = shape_new_unchecked([n])
     tensor_zeros(shape)
   }

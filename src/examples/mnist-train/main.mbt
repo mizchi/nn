@@ -4,15 +4,17 @@ fn mnist_path(base : String, name : String) -> String {
 }
 
 ///|
+#derive(Show, Eq)
 enum TrainBackend {
   Cpu
   Gpu
   Auto
   GpuTransformer
   Vit
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 struct TrainArgs {
   json : Bool
   backend : TrainBackend
@@ -20,11 +22,11 @@ struct TrainArgs {
   bench_no_readback : Bool
   use_blas : Bool
   profile : Bool
-  batch_size : Int?
-  workgroup_size : Int?
-  limit : Int?
-  epochs : Int?
-} derive(Show, Eq)
+  batch_size : Int32?
+  workgroup_size : Int32?
+  limit : Int32?
+  epochs : Int32?
+}
 
 ///|
 fn train_args_default() -> TrainArgs {
@@ -89,8 +91,8 @@ fn print_usage(program : String) -> Unit {
 }
 
 ///|
-fn parse_limit(value : String) -> Result[Int, String] {
-  let parsed = try? @string.parse_int(value)
+fn parse_limit(value : String) -> Result[Int32, String] {
+  let parsed = Ok(@string.parse_int(value)) catch { error => Err(error) }
   match parsed {
     Ok(v) => if v > 0 { Ok(v) } else { Err("limit must be > 0") }
     Err(err) => Err("invalid limit: " + err.to_string())
@@ -98,8 +100,8 @@ fn parse_limit(value : String) -> Result[Int, String] {
 }
 
 ///|
-fn parse_epochs(value : String) -> Result[Int, String] {
-  let parsed = try? @string.parse_int(value)
+fn parse_epochs(value : String) -> Result[Int32, String] {
+  let parsed = Ok(@string.parse_int(value)) catch { error => Err(error) }
   match parsed {
     Ok(v) => if v > 0 { Ok(v) } else { Err("epochs must be > 0") }
     Err(err) => Err("invalid epochs: " + err.to_string())
@@ -107,8 +109,8 @@ fn parse_epochs(value : String) -> Result[Int, String] {
 }
 
 ///|
-fn parse_batch(value : String) -> Result[Int, String] {
-  let parsed = try? @string.parse_int(value)
+fn parse_batch(value : String) -> Result[Int32, String] {
+  let parsed = Ok(@string.parse_int(value)) catch { error => Err(error) }
   match parsed {
     Ok(v) => if v > 0 { Ok(v) } else { Err("batch must be > 0") }
     Err(err) => Err("invalid batch: " + err.to_string())
@@ -116,8 +118,8 @@ fn parse_batch(value : String) -> Result[Int, String] {
 }
 
 ///|
-fn parse_workgroup(value : String) -> Result[Int, String] {
-  let parsed = try? @string.parse_int(value)
+fn parse_workgroup(value : String) -> Result[Int32, String] {
+  let parsed = Ok(@string.parse_int(value)) catch { error => Err(error) }
   match parsed {
     Ok(v) => if v > 0 { Ok(v) } else { Err("workgroup must be > 0") }
     Err(err) => Err("invalid workgroup: " + err.to_string())
@@ -396,9 +398,9 @@ fn print_train_config(
   train_set : @nn.MlpDataset,
   test_set : @nn.MlpDataset,
   spec : @nn.MlpSpec,
-  workgroup_size : Int,
+  workgroup_size : Int32,
   backend : TrainBackend,
-  remainder : Int,
+  remainder : Int32,
   remainder_policy : String,
 ) -> Unit {
   let model = "mlp(" +
@@ -481,7 +483,7 @@ fn print_train_config(
 ///|
 fn print_train_epoch(
   args : TrainArgs,
-  epoch : Int,
+  epoch : Int32,
   metrics : @nn.MlpTrainMetrics,
 ) -> Unit {
   if args.json {
@@ -579,7 +581,7 @@ fn wgpu_error_to_string(err : @wgpu.WgpuError) -> String {
 }
 
 ///|
-fn read_u32_le(bytes : Bytes, offset : Int) -> UInt {
+fn read_u32_le(bytes : Bytes, offset : Int32) -> UInt32 {
   for j = 0, acc = Default::default()
       j < 4
       j = j + 1, acc = acc | (bytes[offset + j].to_uint() << (j * 8)) {
@@ -590,7 +592,7 @@ fn read_u32_le(bytes : Bytes, offset : Int) -> UInt {
 }
 
 ///|
-fn read_f32_le(bytes : Bytes, offset : Int) -> Float {
+fn read_f32_le(bytes : Bytes, offset : Int32) -> Float {
   let bits = read_u32_le(bytes, offset)
   Float::reinterpret_from_uint(bits)
 }
@@ -616,11 +618,11 @@ fn float_array_to_bytes(values : Array[Float]) -> Bytes {
 }
 
 ///|
-fn labels_array_to_bytes(labels : Array[Int]) -> Bytes {
+fn labels_array_to_bytes(labels : Array[Int32]) -> Bytes {
   Bytes::makei(labels.length() * 4, fn(idx) {
     let i = idx / 4
     let j = idx % 4
-    let bits = Int::reinterpret_as_uint(labels[i])
+    let bits = Int32::reinterpret_as_uint(labels[i])
     (bits >> (j * 8)).to_byte()
   })
 }
@@ -630,7 +632,7 @@ fn labels_array_to_bytes(labels : Array[Int]) -> Bytes {
 ///|
 
 ///|
-fn gcd(a : Int, b : Int) -> Int {
+fn gcd(a : Int32, b : Int32) -> Int32 {
   let mut x = if a < 0 { -a } else { a }
   let mut y = if b < 0 { -b } else { b }
   while y != 0 {
@@ -646,7 +648,7 @@ fn gcd(a : Int, b : Int) -> Int {
 }
 
 ///|
-fn ceil_div(n : Int, d : Int) -> Int {
+fn ceil_div(n : Int32, d : Int32) -> Int32 {
   if d <= 0 {
     0
   } else {
@@ -655,7 +657,7 @@ fn ceil_div(n : Int, d : Int) -> Int {
 }
 
 ///|
-fn shuffle_stride(count : Int, seed : Int) -> Int {
+fn shuffle_stride(count : Int32, seed : Int32) -> Int32 {
   if count <= 1 {
     return 1
   }
@@ -673,7 +675,7 @@ fn shuffle_stride(count : Int, seed : Int) -> Int {
 }
 
 ///|
-fn slice_f32(values : Array[Float], length : Int) -> Array[Float] {
+fn slice_f32(values : Array[Float], length : Int32) -> Array[Float] {
   if length >= values.length() {
     values
   } else {
@@ -684,8 +686,8 @@ fn slice_f32(values : Array[Float], length : Int) -> Array[Float] {
 ///|
 fn slice_f32_offset(
   values : Array[Float],
-  offset : Int,
-  length : Int,
+  offset : Int32,
+  length : Int32,
 ) -> Array[Float] {
   if offset == 0 {
     slice_f32(values, length)
@@ -695,7 +697,7 @@ fn slice_f32_offset(
 }
 
 ///|
-fn slice_i32(values : Array[Int], length : Int) -> Array[Int] {
+fn slice_i32(values : Array[Int32], length : Int32) -> Array[Int32] {
   if length >= values.length() {
     values
   } else {
@@ -705,10 +707,10 @@ fn slice_i32(values : Array[Int], length : Int) -> Array[Int] {
 
 ///|
 fn slice_i32_offset(
-  values : Array[Int],
-  offset : Int,
-  length : Int,
-) -> Array[Int] {
+  values : Array[Int32],
+  offset : Int32,
+  length : Int32,
+) -> Array[Int32] {
   if offset == 0 {
     slice_i32(values, length)
   } else {
@@ -723,7 +725,7 @@ fn buffer_usage_storage_upload() -> @wgpu.BufferUsage {
 
 ///|
 fn buffer_desc(
-  size : Int,
+  size : Int32,
   usage : @wgpu.BufferUsage,
   label : String,
 ) -> @wgpu.BufferDescriptor {
@@ -736,7 +738,7 @@ async fn gpu_train(
   params : @nn.MlpParams,
   dataset : @nn.MlpDataset,
   config : @nn.MlpTrainConfig,
-  workgroup_size : Int,
+  workgroup_size : Int32,
   bench_no_readback : Bool,
   profile : Bool,
 ) -> Result[@nn.MlpTrainResult, String] {
@@ -856,7 +858,7 @@ async fn gpu_train(
   let upload_usage = buffer_usage_storage_upload()
   // Pre-compute segment info: (segment_offset, segment_effective)
   let segment_count = ceil_div(effective_count, segment_samples)
-  let segment_info : Array[(Int, Int)] = []
+  let segment_info : Array[(Int32, Int32)] = []
   for seg = 0; seg < segment_count; seg = seg + 1 {
     let offset = seg * segment_samples
     let remaining = effective_count - offset
@@ -1900,7 +1902,7 @@ async fn gpu_train(
   }
   // Per-segment indices pipelines and dispatch_x
   let seg_indices_pipelines : Array[@wgpu.ComputePipeline] = []
-  let seg_indices_dispatch_x : Array[Int] = []
+  let seg_indices_dispatch_x : Array[Int32] = []
   for si = 0; si < segment_info.length(); si = si + 1 {
     let (_, seg_effective) = segment_info[si]
     seg_indices_dispatch_x.push(ceil_div(seg_effective, workgroup_size))
@@ -2021,7 +2023,7 @@ async fn gpu_train(
       let batch_start_bytes : Array[Byte] = [b'\x00', b'\x00', b'\x00', b'\x00']
       for step = 0; step < segment_steps; step = step + 1 {
         let batch_start = step * spec.batch_size
-        let bs = Int::reinterpret_as_uint(batch_start)
+        let bs = Int32::reinterpret_as_uint(batch_start)
         batch_start_bytes[0] = (bs >> 0).to_byte()
         batch_start_bytes[1] = (bs >> 8).to_byte()
         batch_start_bytes[2] = (bs >> 16).to_byte()
@@ -2338,7 +2340,7 @@ fn blas_train(
 }
 
 ///|
-fn shuffle_indices_blas(indices : Array[Int], seed : Int) -> Unit {
+fn shuffle_indices_blas(indices : Array[Int32], seed : Int32) -> Unit {
   let a = 1664525
   let c = 1013904223
   let mut state = seed
@@ -2366,7 +2368,7 @@ async fn run_train(
   params : @nn.MlpParams,
   dataset : @nn.MlpDataset,
   config : @nn.MlpTrainConfig,
-  workgroup_size : Int,
+  workgroup_size : Int32,
   backend : TrainBackend,
   bench_no_readback : Bool,
   use_blas : Bool,
@@ -2384,7 +2386,7 @@ async fn run_train(
         }
       }
       match train_result {
-        Ok(r) => Ok({ backend: Cpu, result: r })
+        Ok(r) => Ok({ backend: Cpu, result: r, })
         Err(err) => Err(err)
       }
     }
@@ -2396,7 +2398,7 @@ async fn run_train(
         spec, params, dataset, config, workgroup_size, bench_no_readback, profile,
       )
       match train_result {
-        Ok(r) => Ok({ backend: Gpu, result: r })
+        Ok(r) => Ok({ backend: Gpu, result: r, })
         Err(err) => Err(err)
       }
     }
@@ -2418,7 +2420,7 @@ async fn run_train(
           spec, params, dataset, config, workgroup_size, bench_no_readback, profile,
         )
         match train_result {
-          Ok(r) => return Ok({ backend: Gpu, result: r })
+          Ok(r) => return Ok({ backend: Gpu, result: r, })
           Err(err) => {
             print_warn_line(json, "gpu train error: " + err)
             print_warn_line(json, "fallback to cpu")
@@ -2434,7 +2436,7 @@ async fn run_train(
         }
       }
       match train_result {
-        Ok(r) => Ok({ backend: Cpu, result: r })
+        Ok(r) => Ok({ backend: Cpu, result: r, })
         Err(err) => Err(err)
       }
     }
@@ -2577,7 +2579,7 @@ async fn run_vit_train(args : TrainArgs) -> Unit {
       test_count - offset
     }
     let batch_data = Array::make(bs * 784, Float::from_int(0))
-    let batch_labels : Array[Int] = Array::make(bs, 0)
+    let batch_labels : Array[Int32] = Array::make(bs, 0)
     let tc = test_images.contiguous()
     for b = 0; b < bs; b = b + 1 {
       let src = (offset + b) * 784
@@ -2800,15 +2802,17 @@ async fn train_main() -> Unit {
     Ok(m) => print_train_result(args, report.backend, m)
     Err(err) => print_error_line(args.json, "eval error: " + err.to_string())
   }
-  let exists_result : Result[Bool, Error] = try? @afs.exists(base)
+  let exists_result : Result[Bool, Error] = Ok(@afs.exists(base)) catch {
+    error => Err(error)
+  }
   match exists_result {
     Ok(true) => ()
     Ok(false) => {
-      let mkdir_result : Result[Unit, Error] = try? @afs.mkdir(
-        base,
-        permission=0o755,
-        recursive=true,
-      )
+      let mkdir_result : Result[Unit, Error] = Ok(
+        @afs.mkdir(base, permission=0o755, recursive=true),
+      ) catch {
+        error => Err(error)
+      }
       match mkdir_result {
         Ok(_) => ()
         Err(err) =>
@@ -2820,11 +2824,15 @@ async fn train_main() -> Unit {
   let bytes = @nn.mlp_params_to_bytes(spec, trained.params)
   match bytes {
     Ok(data) => {
-      let write_result : Result[Unit, Error] = try? @afs.write_file(
-        mnist_path(base, "mlp_784_128_10.bin"),
-        data,
-        permission=0o644,
-      )
+      let write_result : Result[Unit, Error] = Ok(
+        @afs.write_file(
+          mnist_path(base, "mlp_784_128_10.bin"),
+          data,
+          permission=0o644,
+        ),
+      ) catch {
+        error => Err(error)
+      }
       match write_result {
         Ok(_) => print_save(args, "data/mnist/mlp_784_128_10.bin")
         Err(err) =>

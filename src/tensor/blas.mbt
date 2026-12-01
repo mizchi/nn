@@ -1,19 +1,19 @@
 ///|
 #borrow(a, b, c)
 extern "C" fn native_sgemm(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
   a : FixedArray[Float],
-  lda : Int,
+  lda : Int32,
   b : FixedArray[Float],
-  ldb : Int,
+  ldb : Int32,
   beta : Float,
   c : FixedArray[Float],
-  ldc : Int,
+  ldc : Int32,
 ) -> Unit = "tensor_sgemm"
 
 ///|
@@ -24,9 +24,9 @@ extern "C" fn native_batched_linear_backward(
   w : FixedArray[Float],
   d_w : FixedArray[Float],
   dx : FixedArray[Float],
-  n : Int,
-  in_dim : Int,
-  out_dim : Int,
+  n : Int32,
+  in_dim : Int32,
+  out_dim : Int32,
 ) -> Unit = "tensor_batched_linear_backward"
 
 ///|
@@ -42,7 +42,7 @@ pub fn clock_ns() -> UInt64 {
 extern "C" fn native_gelu_forward(
   input : FixedArray[Float],
   output : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_gelu_forward"
 
 ///|
@@ -51,24 +51,24 @@ extern "C" fn native_gelu_backward(
   dy : FixedArray[Float],
   x_pre : FixedArray[Float],
   dx : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_gelu_backward"
 
 ///|
 #borrow(data)
 extern "C" fn native_softmax_inplace(
   data : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit = "tensor_softmax_inplace"
 
 ///|
 #borrow(data)
 extern "C" fn native_softmax_inplace_offset(
   data : FixedArray[Float],
-  offset : Int,
-  rows : Int,
-  cols : Int,
+  offset : Int32,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit = "tensor_softmax_inplace_offset"
 
 ///|
@@ -77,30 +77,30 @@ extern "C" fn native_softmax_backward_rows(
   d_attn : FixedArray[Float],
   attn : FixedArray[Float],
   out : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit = "tensor_softmax_backward_rows"
 
 ///|
 #borrow(d_out, q, k, v, attn_w, dq, dk, dv)
 extern "C" fn native_attention_head_backward(
   d_out : FixedArray[Float],
-  d_out_off : Int,
+  d_out_off : Int32,
   q : FixedArray[Float],
-  q_off : Int,
+  q_off : Int32,
   k : FixedArray[Float],
-  k_off : Int,
+  k_off : Int32,
   v : FixedArray[Float],
-  v_off : Int,
+  v_off : Int32,
   attn_w : FixedArray[Float],
   dq : FixedArray[Float],
-  dq_off : Int,
+  dq_off : Int32,
   dk : FixedArray[Float],
-  dk_off : Int,
+  dk_off : Int32,
   dv : FixedArray[Float],
-  dv_off : Int,
-  seq : Int,
-  d_k : Int,
+  dv_off : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit = "tensor_attention_head_backward"
 
@@ -115,9 +115,9 @@ extern "C" fn native_attention_backward_batch(
   dq : FixedArray[Float],
   dk : FixedArray[Float],
   dv : FixedArray[Float],
-  total_heads : Int,
-  seq : Int,
-  d_k : Int,
+  total_heads : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit = "tensor_attention_backward_batch"
 
@@ -129,10 +129,10 @@ extern "C" fn native_attention_forward_batch_interleaved(
   v : FixedArray[Float],
   attn_w : FixedArray[Float],
   out : FixedArray[Float],
-  batch : Int,
-  num_heads : Int,
-  seq : Int,
-  d_k : Int,
+  batch : Int32,
+  num_heads : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit = "tensor_attention_forward_batch_interleaved"
 
@@ -145,10 +145,10 @@ extern "C" fn native_attention_forward_batch_interleaved_masked(
   mask : FixedArray[Float],
   attn_w : FixedArray[Float],
   out : FixedArray[Float],
-  batch : Int,
-  num_heads : Int,
-  seq : Int,
-  d_k : Int,
+  batch : Int32,
+  num_heads : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit = "tensor_attention_forward_batch_interleaved_masked"
 
@@ -166,10 +166,10 @@ extern "C" fn native_mha_forward_batch_interleaved(
   attn_w : FixedArray[Float],
   attn_concat : FixedArray[Float],
   out : FixedArray[Float],
-  batch : Int,
-  seq : Int,
-  d_model : Int,
-  num_heads : Int,
+  batch : Int32,
+  seq : Int32,
+  d_model : Int32,
+  num_heads : Int32,
   scale : Float,
 ) -> Unit = "tensor_mha_forward_batch_interleaved"
 
@@ -188,10 +188,10 @@ extern "C" fn native_mha_forward_batch_interleaved_masked(
   attn_w : FixedArray[Float],
   attn_concat : FixedArray[Float],
   out : FixedArray[Float],
-  batch : Int,
-  seq : Int,
-  d_model : Int,
-  num_heads : Int,
+  batch : Int32,
+  seq : Int32,
+  d_model : Int32,
+  num_heads : Int32,
   scale : Float,
 ) -> Unit = "tensor_mha_forward_batch_interleaved_masked"
 
@@ -206,10 +206,10 @@ extern "C" fn native_attention_backward_batch_interleaved(
   dq : FixedArray[Float],
   dk : FixedArray[Float],
   dv : FixedArray[Float],
-  batch : Int,
-  num_heads : Int,
-  seq : Int,
-  d_k : Int,
+  batch : Int32,
+  num_heads : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit = "tensor_attention_backward_batch_interleaved"
 
@@ -218,28 +218,28 @@ extern "C" fn native_attention_backward_batch_interleaved(
 extern "C" fn native_add_matrix_inplace(
   dst : FixedArray[Float],
   add : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit = "tensor_add_matrix_inplace"
 
 ///|
 #borrow(dst, add)
 extern "C" fn native_add_matrix_inplace_offset(
   dst : FixedArray[Float],
-  dst_off : Int,
+  dst_off : Int32,
   add : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit = "tensor_add_matrix_inplace_offset"
 
 ///|
 #borrow(logits, labels, d_logits)
 extern "C" fn native_cross_entropy_fwd_bwd(
   logits : FixedArray[Float],
-  labels : FixedArray[Int],
+  labels : FixedArray[Int32],
   d_logits : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Float = "tensor_cross_entropy_fwd_bwd"
 
 ///|
@@ -247,8 +247,8 @@ extern "C" fn native_cross_entropy_fwd_bwd(
 extern "C" fn native_log_softmax(
   input : FixedArray[Float],
   output : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit = "tensor_log_softmax"
 
 ///|
@@ -260,8 +260,8 @@ extern "C" fn native_layer_norm_fwd(
   output : FixedArray[Float],
   mean_out : FixedArray[Float],
   rstd_out : FixedArray[Float],
-  outer : Int,
-  last_dim : Int,
+  outer : Int32,
+  last_dim : Int32,
   eps : Float,
 ) -> Unit = "tensor_layer_norm_fwd"
 
@@ -276,8 +276,8 @@ extern "C" fn native_layer_norm_bwd(
   dx : FixedArray[Float],
   d_gamma : FixedArray[Float],
   d_beta : FixedArray[Float],
-  outer : Int,
-  last_dim : Int,
+  outer : Int32,
+  last_dim : Int32,
 ) -> Unit = "tensor_layer_norm_bwd"
 
 ///|
@@ -291,8 +291,8 @@ extern "C" fn native_layer_norm_bwd_add_inplace(
   gamma : FixedArray[Float],
   d_gamma : FixedArray[Float],
   d_beta : FixedArray[Float],
-  outer : Int,
-  last_dim : Int,
+  outer : Int32,
+  last_dim : Int32,
 ) -> Unit = "tensor_layer_norm_bwd_add_inplace"
 
 ///|
@@ -300,10 +300,10 @@ extern "C" fn native_layer_norm_bwd_add_inplace(
 extern "C" fn native_reshape_for_heads(
   src : FixedArray[Float],
   dst : FixedArray[Float],
-  batch : Int,
-  seq : Int,
-  num_heads : Int,
-  d_k : Int,
+  batch : Int32,
+  seq : Int32,
+  num_heads : Int32,
+  d_k : Int32,
 ) -> Unit = "tensor_reshape_for_heads"
 
 ///|
@@ -311,27 +311,27 @@ extern "C" fn native_reshape_for_heads(
 extern "C" fn native_reshape_from_heads(
   src : FixedArray[Float],
   dst : FixedArray[Float],
-  batch : Int,
-  seq : Int,
-  num_heads : Int,
-  d_k : Int,
+  batch : Int32,
+  seq : Int32,
+  num_heads : Int32,
+  d_k : Int32,
 ) -> Unit = "tensor_reshape_from_heads"
 
 ///|
 pub fn sgemm(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
   a : FixedArray[Float],
-  lda : Int,
+  lda : Int32,
   b : FixedArray[Float],
-  ldb : Int,
+  ldb : Int32,
   beta : Float,
   c : FixedArray[Float],
-  ldc : Int,
+  ldc : Int32,
 ) -> Unit {
   native_sgemm(trans_a, trans_b, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc)
 }
@@ -345,9 +345,9 @@ pub fn batched_linear_backward_raw(
   w : FixedArray[Float],
   d_w : FixedArray[Float],
   dx : FixedArray[Float],
-  n : Int,
-  in_dim : Int,
-  out_dim : Int,
+  n : Int32,
+  in_dim : Int32,
+  out_dim : Int32,
 ) -> Unit {
   native_batched_linear_backward(dy, x, w, d_w, dx, n, in_dim, out_dim)
 }
@@ -355,7 +355,7 @@ pub fn batched_linear_backward_raw(
 ///|
 #borrow(x, y)
 extern "C" fn native_saxpy(
-  n : Int,
+  n : Int32,
   alpha : Float,
   x : FixedArray[Float],
   y : FixedArray[Float],
@@ -364,7 +364,7 @@ extern "C" fn native_saxpy(
 ///|
 /// y[i] += alpha * x[i] (BLAS saxpy)
 pub fn saxpy(
-  n : Int,
+  n : Int32,
   alpha : Float,
   x : FixedArray[Float],
   y : FixedArray[Float],
@@ -378,7 +378,7 @@ extern "C" fn native_relu_backward(
   dy : FixedArray[Float],
   x : FixedArray[Float],
   dx : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_relu_backward"
 
 ///|
@@ -386,7 +386,7 @@ pub fn relu_backward_inplace(
   dy : FixedArray[Float],
   x : FixedArray[Float],
   dx : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   native_relu_backward(dy, x, dx, n)
 }
@@ -397,8 +397,8 @@ extern "C" fn native_bias_add_fwd(
   x : FixedArray[Float],
   bias : FixedArray[Float],
   out : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit = "tensor_bias_add_fwd"
 
 ///|
@@ -406,8 +406,8 @@ pub fn bias_add_forward(
   x : FixedArray[Float],
   bias : FixedArray[Float],
   out : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit {
   native_bias_add_fwd(x, bias, out, total, last_dim)
 }
@@ -417,16 +417,16 @@ pub fn bias_add_forward(
 extern "C" fn native_bias_add_bwd(
   dy : FixedArray[Float],
   db : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit = "tensor_bias_add_bwd"
 
 ///|
 pub fn bias_add_backward(
   dy : FixedArray[Float],
   db : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit {
   native_bias_add_bwd(dy, db, total, last_dim)
 }
@@ -436,16 +436,16 @@ pub fn bias_add_backward(
 extern "C" fn native_bias_add_inplace(
   y : FixedArray[Float],
   bias : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit = "tensor_bias_add_inplace"
 
 ///|
 pub fn bias_add_inplace(
   y : FixedArray[Float],
   bias : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit {
   native_bias_add_inplace(y, bias, total, last_dim)
 }
@@ -455,11 +455,11 @@ pub fn bias_add_inplace(
 extern "C" fn native_scale_inplace(
   x : FixedArray[Float],
   s : Float,
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_scale_inplace"
 
 ///|
-pub fn scale_inplace(x : FixedArray[Float], s : Float, n : Int) -> Unit {
+pub fn scale_inplace(x : FixedArray[Float], s : Float, n : Int32) -> Unit {
   native_scale_inplace(x, s, n)
 }
 
@@ -468,14 +468,14 @@ pub fn scale_inplace(x : FixedArray[Float], s : Float, n : Int) -> Unit {
 extern "C" fn native_relu_forward(
   x : FixedArray[Float],
   out : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_relu_forward"
 
 ///|
 pub fn relu_forward(
   x : FixedArray[Float],
   out : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   native_relu_forward(x, out, n)
 }
@@ -485,12 +485,12 @@ pub fn relu_forward(
 extern "C" fn native_accumulate(
   dst : FixedArray[Float],
   src : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_accumulate"
 
 ///|
 #borrow(dst)
-extern "C" fn native_zero(dst : FixedArray[Float], n : Int) -> Unit = "tensor_zero"
+extern "C" fn native_zero(dst : FixedArray[Float], n : Int32) -> Unit = "tensor_zero"
 
 ///|
 #borrow(param, grad, m, v)
@@ -499,7 +499,7 @@ extern "C" fn native_adamw_step(
   grad : FixedArray[Float],
   m : FixedArray[Float],
   v : FixedArray[Float],
-  n : Int,
+  n : Int32,
   lr : Float,
   beta1 : Float,
   beta2 : Float,
@@ -513,8 +513,8 @@ extern "C" fn native_adamw_step(
 /// Softmax in-place over rows: data is [rows, cols], each row is softmaxed.
 pub fn softmax_inplace(
   data : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit {
   native_softmax_inplace(data, rows, cols)
 }
@@ -522,9 +522,9 @@ pub fn softmax_inplace(
 ///|
 pub fn softmax_inplace_offset(
   data : FixedArray[Float],
-  offset : Int,
-  rows : Int,
-  cols : Int,
+  offset : Int32,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit {
   native_softmax_inplace_offset(data, offset, rows, cols)
 }
@@ -536,8 +536,8 @@ pub fn softmax_backward_rows(
   d_attn : FixedArray[Float],
   attn : FixedArray[Float],
   out : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit {
   native_softmax_backward_rows(d_attn, attn, out, rows, cols)
 }
@@ -548,22 +548,22 @@ pub fn softmax_backward_rows(
 /// Outputs: dq/dk/dv [seq, d_k].
 pub fn attention_head_backward(
   d_out : FixedArray[Float],
-  d_out_off : Int,
+  d_out_off : Int32,
   q : FixedArray[Float],
-  q_off : Int,
+  q_off : Int32,
   k : FixedArray[Float],
-  k_off : Int,
+  k_off : Int32,
   v : FixedArray[Float],
-  v_off : Int,
+  v_off : Int32,
   attn_w : FixedArray[Float],
   dq : FixedArray[Float],
-  dq_off : Int,
+  dq_off : Int32,
   dk : FixedArray[Float],
-  dk_off : Int,
+  dk_off : Int32,
   dv : FixedArray[Float],
-  dv_off : Int,
-  seq : Int,
-  d_k : Int,
+  dv_off : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit {
   native_attention_head_backward(
@@ -583,9 +583,9 @@ pub fn attention_backward_batch(
   dq : FixedArray[Float],
   dk : FixedArray[Float],
   dv : FixedArray[Float],
-  total_heads : Int,
-  seq : Int,
-  d_k : Int,
+  total_heads : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit {
   native_attention_backward_batch(
@@ -603,10 +603,10 @@ pub fn attention_forward_batch_interleaved(
   v : FixedArray[Float],
   attn_w : FixedArray[Float],
   out : FixedArray[Float],
-  batch : Int,
-  num_heads : Int,
-  seq : Int,
-  d_k : Int,
+  batch : Int32,
+  num_heads : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit {
   native_attention_forward_batch_interleaved(
@@ -624,10 +624,10 @@ pub fn attention_forward_batch_interleaved_masked(
   mask : FixedArray[Float],
   attn_w : FixedArray[Float],
   out : FixedArray[Float],
-  batch : Int,
-  num_heads : Int,
-  seq : Int,
-  d_k : Int,
+  batch : Int32,
+  num_heads : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit {
   native_attention_forward_batch_interleaved_masked(
@@ -650,10 +650,10 @@ pub fn mha_forward_batch_interleaved(
   attn_w : FixedArray[Float],
   attn_concat : FixedArray[Float],
   out : FixedArray[Float],
-  batch : Int,
-  seq : Int,
-  d_model : Int,
-  num_heads : Int,
+  batch : Int32,
+  seq : Int32,
+  d_model : Int32,
+  num_heads : Int32,
   scale : Float,
 ) -> Unit {
   native_mha_forward_batch_interleaved(
@@ -677,10 +677,10 @@ pub fn mha_forward_batch_interleaved_masked(
   attn_w : FixedArray[Float],
   attn_concat : FixedArray[Float],
   out : FixedArray[Float],
-  batch : Int,
-  seq : Int,
-  d_model : Int,
-  num_heads : Int,
+  batch : Int32,
+  seq : Int32,
+  d_model : Int32,
+  num_heads : Int32,
   scale : Float,
 ) -> Unit {
   native_mha_forward_batch_interleaved_masked(
@@ -701,10 +701,10 @@ pub fn attention_backward_batch_interleaved(
   dq : FixedArray[Float],
   dk : FixedArray[Float],
   dv : FixedArray[Float],
-  batch : Int,
-  num_heads : Int,
-  seq : Int,
-  d_k : Int,
+  batch : Int32,
+  num_heads : Int32,
+  seq : Int32,
+  d_k : Int32,
   scale : Float,
 ) -> Unit {
   native_attention_backward_batch_interleaved(
@@ -716,8 +716,8 @@ pub fn attention_backward_batch_interleaved(
 pub fn add_matrix_inplace(
   dst : FixedArray[Float],
   add : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit {
   native_add_matrix_inplace(dst, add, rows, cols)
 }
@@ -725,10 +725,10 @@ pub fn add_matrix_inplace(
 ///|
 pub fn add_matrix_inplace_offset(
   dst : FixedArray[Float],
-  dst_off : Int,
+  dst_off : Int32,
   add : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Unit {
   native_add_matrix_inplace_offset(dst, dst_off, add, rows, cols)
 }
@@ -738,10 +738,10 @@ pub fn add_matrix_inplace_offset(
 /// Returns average loss and writes d_logits = (softmax - one_hot(labels)) / rows.
 pub fn cross_entropy_fwd_bwd(
   logits : FixedArray[Float],
-  labels : FixedArray[Int],
+  labels : FixedArray[Int32],
   d_logits : FixedArray[Float],
-  rows : Int,
-  cols : Int,
+  rows : Int32,
+  cols : Int32,
 ) -> Float {
   native_cross_entropy_fwd_bwd(logits, labels, d_logits, rows, cols)
 }
@@ -751,13 +751,13 @@ pub fn cross_entropy_fwd_bwd(
 pub fn accumulate_inplace(
   dst : FixedArray[Float],
   src : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   native_accumulate(dst, src, n)
 }
 
 ///|
-pub fn zero_inplace(dst : FixedArray[Float], n : Int) -> Unit {
+pub fn zero_inplace(dst : FixedArray[Float], n : Int32) -> Unit {
   native_zero(dst, n)
 }
 
@@ -768,7 +768,7 @@ pub fn adamw_step_inplace(
   grad : FixedArray[Float],
   m : FixedArray[Float],
   v : FixedArray[Float],
-  n : Int,
+  n : Int32,
   lr : Float,
   beta1 : Float,
   beta2 : Float,
@@ -785,43 +785,43 @@ pub fn adamw_step_inplace(
 ///|
 #borrow(a, b, c)
 extern "C" fn native_sgemm_offset(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
   a : FixedArray[Float],
-  a_offset : Int,
-  lda : Int,
+  a_offset : Int32,
+  lda : Int32,
   b : FixedArray[Float],
-  b_offset : Int,
-  ldb : Int,
+  b_offset : Int32,
+  ldb : Int32,
   beta : Float,
   c : FixedArray[Float],
-  c_offset : Int,
-  ldc : Int,
+  c_offset : Int32,
+  ldc : Int32,
 ) -> Unit = "tensor_sgemm_offset"
 
 ///|
 /// sgemm with all buffers as offsets into (possibly same) FixedArrays.
 pub fn sgemm_offset(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
   a : FixedArray[Float],
-  a_offset : Int,
-  lda : Int,
+  a_offset : Int32,
+  lda : Int32,
   b : FixedArray[Float],
-  b_offset : Int,
-  ldb : Int,
+  b_offset : Int32,
+  ldb : Int32,
   beta : Float,
   c : FixedArray[Float],
-  c_offset : Int,
-  ldc : Int,
+  c_offset : Int32,
+  ldc : Int32,
 ) -> Unit {
   native_sgemm_offset(
     trans_a, trans_b, m, n, k, alpha, a, a_offset, lda, b, b_offset, ldb, beta, c,
@@ -833,19 +833,19 @@ pub fn sgemm_offset(
 #borrow(arena)
 extern "C" fn native_relu_backward_arena(
   arena : FixedArray[Float],
-  dy_off : Int,
-  x_off : Int,
-  dx_off : Int,
-  n : Int,
+  dy_off : Int32,
+  x_off : Int32,
+  dx_off : Int32,
+  n : Int32,
 ) -> Unit = "tensor_relu_backward_arena"
 
 ///|
 pub fn relu_backward_arena(
   arena : FixedArray[Float],
-  dy_off : Int,
-  x_off : Int,
-  dx_off : Int,
-  n : Int,
+  dy_off : Int32,
+  x_off : Int32,
+  dx_off : Int32,
+  n : Int32,
 ) -> Unit {
   native_relu_backward_arena(arena, dy_off, x_off, dx_off, n)
 }
@@ -855,9 +855,9 @@ pub fn relu_backward_arena(
 extern "C" fn native_relu_backward_hybrid(
   dy : FixedArray[Float],
   arena : FixedArray[Float],
-  x_off : Int,
-  dx_off : Int,
-  n : Int,
+  x_off : Int32,
+  dx_off : Int32,
+  n : Int32,
 ) -> Unit = "tensor_relu_backward_hybrid"
 
 ///|
@@ -865,9 +865,9 @@ extern "C" fn native_relu_backward_hybrid(
 pub fn relu_backward_hybrid(
   dy : FixedArray[Float],
   arena : FixedArray[Float],
-  x_off : Int,
-  dx_off : Int,
-  n : Int,
+  x_off : Int32,
+  dx_off : Int32,
+  n : Int32,
 ) -> Unit {
   native_relu_backward_hybrid(dy, arena, x_off, dx_off, n)
 }
@@ -876,17 +876,17 @@ pub fn relu_backward_hybrid(
 #borrow(arena)
 extern "C" fn native_relu_forward_arena(
   arena : FixedArray[Float],
-  x_off : Int,
-  out_off : Int,
-  n : Int,
+  x_off : Int32,
+  out_off : Int32,
+  n : Int32,
 ) -> Unit = "tensor_relu_forward_arena"
 
 ///|
 pub fn relu_forward_arena(
   arena : FixedArray[Float],
-  x_off : Int,
-  out_off : Int,
-  n : Int,
+  x_off : Int32,
+  out_off : Int32,
+  n : Int32,
 ) -> Unit {
   native_relu_forward_arena(arena, x_off, out_off, n)
 }
@@ -895,18 +895,18 @@ pub fn relu_forward_arena(
 #borrow(arena, out)
 extern "C" fn native_relu_forward_hybrid(
   arena : FixedArray[Float],
-  x_off : Int,
+  x_off : Int32,
   out : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_relu_forward_hybrid"
 
 ///|
 /// ReLU forward: x from arena at offset, output to separate buffer.
 pub fn relu_forward_hybrid(
   arena : FixedArray[Float],
-  x_off : Int,
+  x_off : Int32,
   out : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   native_relu_forward_hybrid(arena, x_off, out, n)
 }
@@ -915,19 +915,19 @@ pub fn relu_forward_hybrid(
 #borrow(arena, bias)
 extern "C" fn native_bias_add_inplace_arena(
   arena : FixedArray[Float],
-  y_off : Int,
+  y_off : Int32,
   bias : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit = "tensor_bias_add_inplace_arena"
 
 ///|
 pub fn bias_add_inplace_arena(
   arena : FixedArray[Float],
-  y_off : Int,
+  y_off : Int32,
   bias : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit {
   native_bias_add_inplace_arena(arena, y_off, bias, total, last_dim)
 }
@@ -936,19 +936,19 @@ pub fn bias_add_inplace_arena(
 #borrow(arena, db)
 extern "C" fn native_bias_add_bwd_arena(
   arena : FixedArray[Float],
-  dy_off : Int,
+  dy_off : Int32,
   db : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit = "tensor_bias_add_bwd_arena"
 
 ///|
 pub fn bias_add_backward_arena(
   arena : FixedArray[Float],
-  dy_off : Int,
+  dy_off : Int32,
   db : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit {
   native_bias_add_bwd_arena(arena, dy_off, db, total, last_dim)
 }
@@ -958,33 +958,33 @@ pub fn bias_add_backward_arena(
 ///|
 #borrow(a, b)
 extern "C" fn native_sgemm_to_relu_pre(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
   a : FixedArray[Float],
-  lda : Int,
+  lda : Int32,
   b : FixedArray[Float],
-  ldb : Int,
-  total : Int,
+  ldb : Int32,
+  total : Int32,
 ) -> Unit = "tensor_sgemm_to_relu_pre"
 
 ///|
 /// sgemm that writes output to C-managed relu_pre buffer.
 pub fn sgemm_to_relu_pre(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
   a : FixedArray[Float],
-  lda : Int,
+  lda : Int32,
   b : FixedArray[Float],
-  ldb : Int,
-  total : Int,
+  ldb : Int32,
+  total : Int32,
 ) -> Unit {
   native_sgemm_to_relu_pre(
     trans_a, trans_b, m, n, k, alpha, a, lda, b, ldb, total,
@@ -995,27 +995,27 @@ pub fn sgemm_to_relu_pre(
 #borrow(bias)
 extern "C" fn native_bias_add_relu_pre(
   bias : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit = "tensor_bias_add_relu_pre"
 
 ///|
 /// Bias add inplace on C-managed relu_pre buffer.
 pub fn bias_add_relu_pre(
   bias : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit {
   native_bias_add_relu_pre(bias, total, last_dim)
 }
 
 ///|
 #borrow(out)
-extern "C" fn native_relu_from_pre(out : FixedArray[Float], n : Int) -> Unit = "tensor_relu_from_pre"
+extern "C" fn native_relu_from_pre(out : FixedArray[Float], n : Int32) -> Unit = "tensor_relu_from_pre"
 
 ///|
 /// ReLU forward: reads from C-managed relu_pre, writes to output buffer.
-pub fn relu_from_pre(out : FixedArray[Float], n : Int) -> Unit {
+pub fn relu_from_pre(out : FixedArray[Float], n : Int32) -> Unit {
   native_relu_from_pre(out, n)
 }
 
@@ -1024,7 +1024,7 @@ pub fn relu_from_pre(out : FixedArray[Float], n : Int) -> Unit {
 extern "C" fn native_relu_backward_from_pre(
   dy : FixedArray[Float],
   dx : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_relu_backward_from_pre"
 
 ///|
@@ -1032,7 +1032,7 @@ extern "C" fn native_relu_backward_from_pre(
 pub fn relu_backward_from_pre(
   dy : FixedArray[Float],
   dx : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit {
   native_relu_backward_from_pre(dy, dx, n)
 }
@@ -1042,33 +1042,33 @@ pub fn relu_backward_from_pre(
 ///|
 #borrow(a, b)
 extern "C" fn native_sgemm_to_grad_buf(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
   a : FixedArray[Float],
-  lda : Int,
+  lda : Int32,
   b : FixedArray[Float],
-  ldb : Int,
-  total : Int,
+  ldb : Int32,
+  total : Int32,
 ) -> Unit = "tensor_sgemm_to_grad_buf"
 
 ///|
 /// sgemm that writes output to C-managed gradient buffer.
 pub fn sgemm_to_grad_buf(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
   a : FixedArray[Float],
-  lda : Int,
+  lda : Int32,
   b : FixedArray[Float],
-  ldb : Int,
-  total : Int,
+  ldb : Int32,
+  total : Int32,
 ) -> Unit {
   native_sgemm_to_grad_buf(
     trans_a, trans_b, m, n, k, alpha, a, lda, b, ldb, total,
@@ -1079,12 +1079,12 @@ pub fn sgemm_to_grad_buf(
 #borrow(dst)
 extern "C" fn native_grad_buf_to_fixed(
   dst : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_grad_buf_to_fixed"
 
 ///|
 /// Copy from C-managed gradient buffer to FixedArray.
-pub fn grad_buf_to_fixed(dst : FixedArray[Float], n : Int) -> Unit {
+pub fn grad_buf_to_fixed(dst : FixedArray[Float], n : Int32) -> Unit {
   native_grad_buf_to_fixed(dst, n)
 }
 
@@ -1092,60 +1092,60 @@ pub fn grad_buf_to_fixed(dst : FixedArray[Float], n : Int) -> Unit {
 #borrow(dx)
 extern "C" fn native_relu_backward_managed(
   dx : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_relu_backward_managed"
 
 ///|
 /// ReLU backward: reads dy from C-managed grad_buf, reads x from C-managed relu_pre,
 /// writes dx to MoonBit buffer. Both input buffers are outside GC.
-pub fn relu_backward_managed(dx : FixedArray[Float], n : Int) -> Unit {
+pub fn relu_backward_managed(dx : FixedArray[Float], n : Int32) -> Unit {
   native_relu_backward_managed(dx, n)
 }
 
 // ========== C-managed relu_dx buffer ==========
 
 ///|
-extern "C" fn native_relu_backward_fully_managed(n : Int) -> Unit = "tensor_relu_backward_fully_managed"
+extern "C" fn native_relu_backward_fully_managed(n : Int32) -> Unit = "tensor_relu_backward_fully_managed"
 
 ///|
 /// ReLU backward fully managed: all three buffers (dy, x, dx) are C-managed.
 /// No MoonBit allocations needed in the backward closure.
-pub fn relu_backward_fully_managed(n : Int) -> Unit {
+pub fn relu_backward_fully_managed(n : Int32) -> Unit {
   native_relu_backward_fully_managed(n)
 }
 
 ///|
 #borrow(b, c)
 extern "C" fn native_sgemm_relu_dx_a(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
-  lda : Int,
+  lda : Int32,
   b : FixedArray[Float],
-  ldb : Int,
+  ldb : Int32,
   beta : Float,
   c : FixedArray[Float],
-  ldc : Int,
+  ldc : Int32,
 ) -> Unit = "tensor_sgemm_relu_dx_a"
 
 ///|
 /// sgemm where A is C-managed g_relu_dx buffer.
 pub fn sgemm_relu_dx_a(
-  trans_a : Int,
-  trans_b : Int,
-  m : Int,
-  n : Int,
-  k : Int,
+  trans_a : Int32,
+  trans_b : Int32,
+  m : Int32,
+  n : Int32,
+  k : Int32,
   alpha : Float,
-  lda : Int,
+  lda : Int32,
   b : FixedArray[Float],
-  ldb : Int,
+  ldb : Int32,
   beta : Float,
   c : FixedArray[Float],
-  ldc : Int,
+  ldc : Int32,
 ) -> Unit {
   native_sgemm_relu_dx_a(
     trans_a, trans_b, m, n, k, alpha, lda, b, ldb, beta, c, ldc,
@@ -1156,16 +1156,16 @@ pub fn sgemm_relu_dx_a(
 #borrow(db)
 extern "C" fn native_bias_add_bwd_relu_dx(
   db : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit = "tensor_bias_add_bwd_relu_dx"
 
 ///|
 /// bias_add_backward reading dy from C-managed g_relu_dx.
 pub fn bias_add_bwd_relu_dx(
   db : FixedArray[Float],
-  total : Int,
-  last_dim : Int,
+  total : Int32,
+  last_dim : Int32,
 ) -> Unit {
   native_bias_add_bwd_relu_dx(db, total, last_dim)
 }
@@ -1186,9 +1186,9 @@ extern "C" fn native_fused_ffn_backward(
   d_w1 : FixedArray[Float],
   d_b1 : FixedArray[Float],
   dx : FixedArray[Float],
-  n : Int,
-  d_model : Int,
-  d_ff : Int,
+  n : Int32,
+  d_model : Int32,
+  d_ff : Int32,
 ) -> Unit = "tensor_fused_ffn_backward"
 
 ///|
@@ -1207,9 +1207,9 @@ pub fn fused_ffn_backward(
   d_w1 : FixedArray[Float],
   d_b1 : FixedArray[Float],
   dx : FixedArray[Float],
-  n : Int,
-  d_model : Int,
-  d_ff : Int,
+  n : Int32,
+  d_model : Int32,
+  d_ff : Int32,
 ) -> Unit {
   native_fused_ffn_backward(
     dy, ff_post_gelu, ff_pre_gelu, ln2_out, w2, w1, d_w2, d_b2, d_w1, d_b1, dx, n,
@@ -1223,13 +1223,13 @@ pub fn fused_ffn_backward(
 #borrow(out)
 extern "C" fn native_relu_from_pre_cached(
   out : FixedArray[Float],
-  n : Int,
+  n : Int32,
 ) -> Unit = "tensor_relu_from_pre_cached"
 
 ///|
 /// ReLU forward with caching: reads from C-managed relu_pre, writes to both out AND
 /// C-managed relu_out. The cached relu_out is used in backward to avoid reading GC old-gen.
-pub fn relu_from_pre_cached(out : FixedArray[Float], n : Int) -> Unit {
+pub fn relu_from_pre_cached(out : FixedArray[Float], n : Int32) -> Unit {
   native_relu_from_pre_cached(out, n)
 }
 
@@ -1243,10 +1243,10 @@ extern "C" fn native_fused_two_layer_relu_backward(
   db1 : FixedArray[Float],
   dw2 : FixedArray[Float],
   db2 : FixedArray[Float],
-  batch : Int,
-  input_dim : Int,
-  hidden_dim : Int,
-  output_dim : Int,
+  batch : Int32,
+  input_dim : Int32,
+  hidden_dim : Int32,
+  output_dim : Int32,
 ) -> Unit = "tensor_fused_two_layer_relu_backward"
 
 ///|
@@ -1260,10 +1260,10 @@ pub fn fused_two_layer_relu_backward(
   db1 : FixedArray[Float],
   dw2 : FixedArray[Float],
   db2 : FixedArray[Float],
-  batch : Int,
-  input_dim : Int,
-  hidden_dim : Int,
-  output_dim : Int,
+  batch : Int32,
+  input_dim : Int32,
+  hidden_dim : Int32,
+  output_dim : Int32,
 ) -> Unit {
   native_fused_two_layer_relu_backward(
     dy, x_data, w2_data, dw1, db1, dw2, db2, batch, input_dim, hidden_dim, output_dim,
@@ -1293,10 +1293,10 @@ extern "C" fn native_fused_linear_relu_backward(
   dw_data : FixedArray[Float],
   db_data : FixedArray[Float],
   dx_data : FixedArray[Float],
-  n_rows : Int,
-  in_features : Int,
-  out_features : Int,
-  compute_dx : Int,
+  n_rows : Int32,
+  in_features : Int32,
+  out_features : Int32,
+  compute_dx : Int32,
 ) -> Unit = "tensor_fused_linear_relu_backward"
 
 ///|
@@ -1309,10 +1309,10 @@ pub fn fused_linear_relu_backward(
   dw_data : FixedArray[Float],
   db_data : FixedArray[Float],
   dx_data : FixedArray[Float],
-  n_rows : Int,
-  in_features : Int,
-  out_features : Int,
-  compute_dx : Int,
+  n_rows : Int32,
+  in_features : Int32,
+  out_features : Int32,
+  compute_dx : Int32,
 ) -> Unit {
   native_fused_linear_relu_backward(
     x_data, w_data, dw_data, db_data, dx_data, n_rows, in_features, out_features,

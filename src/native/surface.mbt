@@ -17,19 +17,20 @@ pub type Surface
 pub type NativeWindow
 
 ///|
+#derive(Show, Eq)
 pub struct SurfaceConfiguration {
   format : TextureFormat
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   usage : TextureUsage
   label : String?
-} derive(Show, Eq)
+}
 
 ///|
 pub fn surface_configuration_default(
   format : TextureFormat,
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> SurfaceConfiguration {
   {
     format,

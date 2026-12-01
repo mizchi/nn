@@ -1,16 +1,17 @@
 ///|
+#derive(Show, Eq)
 pub struct MlpDataset {
-  input_size : Int
-  count : Int
+  input_size : Int32
+  count : Int32
   inputs : Array[Float]
-  labels : Array[Int]
-} derive(Show, Eq)
+  labels : Array[Int32]
+}
 
 ///|
 pub fn mlp_dataset_new(
-  input_size : Int,
+  input_size : Int32,
   inputs : Array[Float],
-  labels : Array[Int],
+  labels : Array[Int32],
 ) -> Result[MlpDataset, MlpError] {
   if input_size <= 0 {
     Err(InvalidSpec("input_size must be > 0"))
@@ -21,19 +22,20 @@ pub fn mlp_dataset_new(
     if labels.length() != count {
       Err(InvalidShape("labels length mismatch"))
     } else {
-      Ok({ input_size, count, inputs, labels })
+      Ok({ input_size, count, inputs, labels, })
     }
   }
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpTrainConfig {
-  epochs : Int
-  batch_size : Int
+  epochs : Int32
+  batch_size : Int32
   learning_rate : Float
   shuffle : Bool
-  seed : Int
-} derive(Show, Eq)
+  seed : Int32
+}
 
 ///|
 pub fn mlp_train_config_default() -> MlpTrainConfig {
@@ -48,24 +50,25 @@ pub fn mlp_train_config_default() -> MlpTrainConfig {
 
 ///|
 pub fn mlp_train_config(
-  epochs : Int,
-  batch_size : Int,
+  epochs : Int32,
+  batch_size : Int32,
   learning_rate : Float,
   shuffle : Bool,
-  seed : Int,
+  seed : Int32,
 ) -> MlpTrainConfig {
-  { epochs, batch_size, learning_rate, shuffle, seed }
+  { epochs, batch_size, learning_rate, shuffle, seed, }
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpTrainMetrics {
   loss : Float
   accuracy : Float
-} derive(Show, Eq)
+}
 
 ///|
 pub fn mlp_train_metrics(loss : Float, accuracy : Float) -> MlpTrainMetrics {
-  { loss, accuracy }
+  { loss, accuracy, }
 }
 
 ///|
@@ -73,14 +76,15 @@ pub fn mlp_train_result(
   params : MlpParams,
   metrics : Array[MlpTrainMetrics],
 ) -> MlpTrainResult {
-  { params, metrics }
+  { params, metrics, }
 }
 
 ///|
+#derive(Show, Eq)
 pub struct MlpTrainResult {
   params : MlpParams
   metrics : Array[MlpTrainMetrics]
-} derive(Show, Eq)
+}
 
 ///|
 pub fn dataset_validate_for_spec(

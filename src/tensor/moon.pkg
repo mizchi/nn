@@ -1,9 +1,8 @@
 import {
-  "moonbitlang/core/math" @math,
+  "moonbitlang/core/math",
 }
 
 options(
-  link: { "native": { "cc-link-flags": "-framework Accelerate" } },
   "native-stub": [ "blas_stub.c" ],
   targets: { "blas.mbt": [ "native" ], "vit_profile.mbt": [ "native" ] },
 )

@@ -93,7 +93,7 @@ fn apply_attention_mask(
 ///|
 /// Create causal mask for autoregressive attention
 /// Returns [seq_len, seq_len] with 0 for allowed positions, -1e9 for masked
-pub fn causal_mask(seq_len : Int) -> Result[Tensor, String] {
+pub fn causal_mask(seq_len : Int32) -> Result[Tensor, String] {
   let shape = match shape_new([seq_len, seq_len]) {
     Ok(s) => s
     Err(e) => return Err(e)
@@ -126,7 +126,7 @@ pub fn multi_head_attention(
   w_k : Tensor,
   w_v : Tensor,
   w_o : Tensor,
-  num_heads : Int,
+  num_heads : Int32,
   mask : Tensor?,
 ) -> Result[Tensor, String] {
   let batch = q.dim(0)
@@ -200,10 +200,10 @@ fn batched_linear(x : Tensor, w : Tensor) -> Result[Tensor, String] {
 /// Reshape [batch, seq, d_model] -> [batch, num_heads, seq, d_k]
 fn reshape_for_heads(
   x : Tensor,
-  batch : Int,
-  seq : Int,
-  num_heads : Int,
-  d_k : Int,
+  batch : Int32,
+  seq : Int32,
+  num_heads : Int32,
+  d_k : Int32,
 ) -> Tensor {
   let xc = x.contiguous()
   let out_shape = shape_new_unchecked([batch, num_heads, seq, d_k])
@@ -224,10 +224,10 @@ fn reshape_for_heads(
 /// Reshape [batch, num_heads, seq, d_k] -> [batch, seq, d_model]
 fn reshape_from_heads(
   x : Tensor,
-  batch : Int,
-  seq : Int,
-  num_heads : Int,
-  d_k : Int,
+  batch : Int32,
+  seq : Int32,
+  num_heads : Int32,
+  d_k : Int32,
 ) -> Tensor {
   let d_model = num_heads * d_k
   let xc = x.contiguous()

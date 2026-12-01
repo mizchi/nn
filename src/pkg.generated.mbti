@@ -4,13 +4,13 @@ package "mizchi/nn"
 // Values
 pub fn bind_group_descriptor(BindGroupLayout, Array[BindGroupEntry], String?) -> BindGroupDescriptor
 
-pub fn bind_group_entry(Int, BindingResource) -> BindGroupEntry
+pub fn bind_group_entry(Int32, BindingResource) -> BindGroupEntry
 
 pub fn bind_group_layout_descriptor(Array[BindGroupLayoutEntry], String?) -> BindGroupLayoutDescriptor
 
-pub fn bind_group_layout_entry(Int, Int, BindingType) -> BindGroupLayoutEntry
+pub fn bind_group_layout_entry(Int32, Int32, BindingType) -> BindGroupLayoutEntry
 
-pub fn binding_resource_buffer(Buffer, Int, Int) -> BindingResource
+pub fn binding_resource_buffer(Buffer, Int32, Int32) -> BindingResource
 
 pub fn binding_resource_sampler(Sampler) -> BindingResource
 
@@ -26,29 +26,29 @@ pub let binding_type_texture : BindingType
 
 pub let binding_type_uniform_buffer : BindingType
 
-pub fn buffer_descriptor(Int, Int, Bool, String?) -> BufferDescriptor
+pub fn buffer_descriptor(Int32, Int32, Bool, String?) -> BufferDescriptor
 
-pub let buffer_usage_copy_dst : Int
+pub let buffer_usage_copy_dst : Int32
 
-pub let buffer_usage_copy_src : Int
+pub let buffer_usage_copy_src : Int32
 
-pub let buffer_usage_index : Int
+pub let buffer_usage_index : Int32
 
-pub let buffer_usage_indirect : Int
+pub let buffer_usage_indirect : Int32
 
-pub let buffer_usage_map_read : Int
+pub let buffer_usage_map_read : Int32
 
-pub let buffer_usage_map_write : Int
+pub let buffer_usage_map_write : Int32
 
-pub fn buffer_usage_or(Int, Int) -> Int
+pub fn buffer_usage_or(Int32, Int32) -> Int32
 
-pub let buffer_usage_query_resolve : Int
+pub let buffer_usage_query_resolve : Int32
 
-pub let buffer_usage_storage : Int
+pub let buffer_usage_storage : Int32
 
-pub let buffer_usage_uniform : Int
+pub let buffer_usage_uniform : Int32
 
-pub let buffer_usage_vertex : Int
+pub let buffer_usage_vertex : Int32
 
 pub fn command_encoder_finish(CommandEncoder) -> Result[CommandBuffer, WgpuError]
 
@@ -76,15 +76,15 @@ pub fn device_create_texture(Device, TextureDescriptor) -> Result[Texture, WgpuE
 
 pub fn device_descriptor_default() -> DeviceDescriptor
 
-pub fn device_dispatch_compute(Device, ComputePipeline, BindGroup, Int) -> Result[Unit, WgpuError]
+pub fn device_dispatch_compute(Device, ComputePipeline, BindGroup, Int32) -> Result[Unit, WgpuError]
 
 pub fn device_get_queue(Device) -> Result[Queue, WgpuError]
 
 pub fn device_poll(Device, Bool) -> Unit
 
-pub fn device_read_buffer_bytes(Device, Buffer, Int) -> Result[Bytes, WgpuError]
+pub fn device_read_buffer_bytes(Device, Buffer, Int32) -> Result[Bytes, WgpuError]
 
-pub fn dispatch_batch_add(ComputePipeline, BindGroup, Int) -> Unit
+pub fn dispatch_batch_add(ComputePipeline, BindGroup, Int32) -> Unit
 
 pub fn dispatch_batch_begin() -> Unit
 
@@ -96,7 +96,7 @@ pub fn error_not_supported() -> WgpuError
 
 pub fn error_validation(String) -> WgpuError
 
-pub fn extent_2d(Int, Int) -> Extent3d
+pub fn extent_2d(Int32, Int32) -> Extent3d
 
 pub fn feature_other(String) -> Feature
 
@@ -122,7 +122,7 @@ pub fn programmable_stage(ShaderModule, String) -> ProgrammableStage
 
 pub fn queue_submit(Queue, Array[CommandBuffer]) -> Result[Unit, WgpuError]
 
-pub fn queue_write_buffer(Queue, Buffer, Int, Array[Byte]) -> Result[Unit, WgpuError]
+pub fn queue_write_buffer(Queue, Buffer, Int32, Array[Byte]) -> Result[Unit, WgpuError]
 
 pub async fn request_adapter(RequestAdapterOptions) -> Result[Adapter, WgpuError]
 
@@ -132,13 +132,13 @@ pub async fn request_device(Adapter, DeviceDescriptor) -> Result[Device, WgpuErr
 
 pub fn shader_module_descriptor(String, String?) -> ShaderModuleDescriptor
 
-pub let shader_stage_compute : Int
+pub let shader_stage_compute : Int32
 
-pub let shader_stage_fragment : Int
+pub let shader_stage_fragment : Int32
 
-pub fn shader_stage_or(Int, Int) -> Int
+pub fn shader_stage_or(Int32, Int32) -> Int32
 
-pub let shader_stage_vertex : Int
+pub let shader_stage_vertex : Int32
 
 pub fn texture_create_view(Texture) -> Result[TextureView, WgpuError]
 
@@ -148,17 +148,17 @@ pub let texture_format_bgra8_unorm : TextureFormat
 
 pub let texture_format_rgba8_unorm : TextureFormat
 
-pub let texture_usage_copy_dst : Int
+pub let texture_usage_copy_dst : Int32
 
-pub let texture_usage_copy_src : Int
+pub let texture_usage_copy_src : Int32
 
-pub fn texture_usage_or(Int, Int) -> Int
+pub fn texture_usage_or(Int32, Int32) -> Int32
 
-pub let texture_usage_render_attachment : Int
+pub let texture_usage_render_attachment : Int32
 
-pub let texture_usage_storage_binding : Int
+pub let texture_usage_storage_binding : Int32
 
-pub let texture_usage_texture_binding : Int
+pub let texture_usage_texture_binding : Int32
 
 // Errors
 
@@ -176,34 +176,33 @@ pub struct BindGroupDescriptor {
 }
 
 pub struct BindGroupEntry {
-  binding : Int
+  binding : Int32
   resource : BindingResource
 }
 
 #external
 pub type BindGroupLayout
 
+#derive(Eq, Show)
 pub struct BindGroupLayoutDescriptor {
   entries : Array[BindGroupLayoutEntry]
   label : String?
 }
-pub impl Eq for BindGroupLayoutDescriptor
-pub impl Show for BindGroupLayoutDescriptor
 
+#derive(Eq, Show)
 pub struct BindGroupLayoutEntry {
-  binding : Int
-  visibility : Int
+  binding : Int32
+  visibility : Int32
   ty : BindingType
 }
-pub impl Eq for BindGroupLayoutEntry
-pub impl Show for BindGroupLayoutEntry
 
 pub enum BindingResource {
-  Buffer(Buffer, Int, Int)
+  Buffer(Buffer, Int32, Int32)
   Sampler(Sampler)
   TextureView(TextureView)
 }
 
+#derive(Eq, Show)
 pub enum BindingType {
   UniformBuffer
   StorageBuffer
@@ -212,26 +211,22 @@ pub enum BindingType {
   Texture
   StorageTexture
 }
-pub impl Eq for BindingType
-pub impl Show for BindingType
 
 #external
 pub type Buffer
 
+#derive(Eq, Show)
 pub struct BufferDescriptor {
-  size : Int
-  usage : Int
+  size : Int32
+  usage : Int32
   mapped_at_creation : Bool
   label : String?
 }
-pub impl Eq for BufferDescriptor
-pub impl Show for BufferDescriptor
 
+#derive(Eq, Show)
 pub struct ColorTargetState {
   format : TextureFormat
 }
-pub impl Eq for ColorTargetState
-pub impl Show for ColorTargetState
 
 #external
 pub type CommandBuffer
@@ -239,11 +234,10 @@ pub type CommandBuffer
 #external
 pub type CommandEncoder
 
+#derive(Eq, Show)
 pub struct CommandEncoderDescriptor {
   label : String?
 }
-pub impl Eq for CommandEncoderDescriptor
-pub impl Show for CommandEncoderDescriptor
 
 #external
 pub type ComputePipeline
@@ -257,22 +251,21 @@ pub struct ComputePipelineDescriptor {
 #external
 pub type Device
 
+#derive(Eq, Show)
 pub struct DeviceDescriptor {
   required_features : Array[Feature]
   required_limits : Limits
   label : String?
 }
-pub impl Eq for DeviceDescriptor
-pub impl Show for DeviceDescriptor
 
+#derive(Eq, Show)
 pub struct Extent3d {
-  width : Int
-  height : Int
-  depth_or_array_layers : Int
+  width : Int32
+  height : Int32
+  depth_or_array_layers : Int32
 }
-pub impl Eq for Extent3d
-pub impl Show for Extent3d
 
+#derive(Eq, Show)
 pub enum Feature {
   ShaderF16
   TimestampQuery
@@ -282,15 +275,12 @@ pub enum Feature {
   Float32Filterable
   Other(String)
 }
-pub impl Eq for Feature
-pub impl Show for Feature
 
+#derive(Eq, Show)
 pub enum FilterMode {
   Nearest
   Linear
 }
-pub impl Eq for FilterMode
-pub impl Show for FilterMode
 
 pub struct FragmentState {
   shader_module : ShaderModule
@@ -301,18 +291,17 @@ pub struct FragmentState {
 #external
 pub type Instance
 
+#derive(Eq, Show)
 pub struct Limits {
-  max_texture_dimension_2d : Int
-  max_storage_buffer_binding_size : Int
-  max_uniform_buffer_binding_size : Int
-  max_bind_groups : Int
-  max_compute_workgroup_size_x : Int
-  max_compute_workgroup_size_y : Int
-  max_compute_workgroup_size_z : Int
-  max_compute_workgroups_per_dimension : Int
+  max_texture_dimension_2d : Int32
+  max_storage_buffer_binding_size : Int32
+  max_uniform_buffer_binding_size : Int32
+  max_bind_groups : Int32
+  max_compute_workgroup_size_x : Int32
+  max_compute_workgroup_size_y : Int32
+  max_compute_workgroup_size_z : Int32
+  max_compute_workgroups_per_dimension : Int32
 }
-pub impl Eq for Limits
-pub impl Show for Limits
 
 #external
 pub type PipelineLayout
@@ -322,20 +311,19 @@ pub struct PipelineLayoutDescriptor {
   label : String?
 }
 
+#derive(Eq, Show)
 pub enum PowerPreference {
   Default
   LowPower
   HighPerformance
 }
-pub impl Eq for PowerPreference
-pub impl Show for PowerPreference
 
+#derive(Eq, Show)
 pub struct PrimitiveState {
   topology : PrimitiveTopology
 }
-pub impl Eq for PrimitiveState
-pub impl Show for PrimitiveState
 
+#derive(Eq, Show)
 pub enum PrimitiveTopology {
   PointList
   LineList
@@ -343,8 +331,6 @@ pub enum PrimitiveTopology {
   TriangleList
   TriangleStrip
 }
-pub impl Eq for PrimitiveTopology
-pub impl Show for PrimitiveTopology
 
 pub struct ProgrammableStage {
   shader_module : ShaderModule
@@ -365,58 +351,54 @@ pub struct RenderPipelineDescriptor {
   label : String?
 }
 
+#derive(Eq, Show)
 pub struct RequestAdapterOptions {
   power_preference : PowerPreference
   force_fallback_adapter : Bool
 }
-pub impl Eq for RequestAdapterOptions
-pub impl Show for RequestAdapterOptions
 
 #external
 pub type Sampler
 
+#derive(Eq, Show)
 pub struct SamplerDescriptor {
   mag_filter : FilterMode
   min_filter : FilterMode
   mipmap_filter : FilterMode
   label : String?
 }
-pub impl Eq for SamplerDescriptor
-pub impl Show for SamplerDescriptor
 
 #external
 pub type ShaderModule
 
+#derive(Eq, Show)
 pub struct ShaderModuleDescriptor {
   code : String
   label : String?
 }
-pub impl Eq for ShaderModuleDescriptor
-pub impl Show for ShaderModuleDescriptor
 
 #external
 pub type Texture
 
+#derive(Eq, Show)
 pub struct TextureDescriptor {
   size : Extent3d
-  mip_level_count : Int
-  sample_count : Int
+  mip_level_count : Int32
+  sample_count : Int32
   dimension : TextureDimension
   format : TextureFormat
-  usage : Int
+  usage : Int32
   label : String?
 }
-pub impl Eq for TextureDescriptor
-pub impl Show for TextureDescriptor
 
+#derive(Eq, Show)
 pub enum TextureDimension {
   D1
   D2
   D3
 }
-pub impl Eq for TextureDimension
-pub impl Show for TextureDimension
 
+#derive(Eq, Show)
 pub enum TextureFormat {
   Rgba8Unorm
   Bgra8Unorm
@@ -424,8 +406,6 @@ pub enum TextureFormat {
   R32Float
   R32Uint
 }
-pub impl Eq for TextureFormat
-pub impl Show for TextureFormat
 
 #external
 pub type TextureView
@@ -435,20 +415,18 @@ pub struct VertexState {
   entry_point : String
 }
 
+#derive(Eq, Show)
 pub enum WgpuError {
   NotImplemented
   NotSupported
   Validation(String)
 }
-pub impl Eq for WgpuError
-pub impl Show for WgpuError
 
 // Type aliases
-pub type BufferUsage = Int
+pub type BufferUsage = Int32
 
-pub type ShaderStageFlags = Int
+pub type ShaderStageFlags = Int32
 
-pub type TextureUsage = Int
+pub type TextureUsage = Int32
 
 // Traits
-

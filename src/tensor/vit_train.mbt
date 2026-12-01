@@ -330,7 +330,7 @@ pub fn vit_backward(
   params : VitParams,
   config : VitConfig,
   grads : VitGrads,
-  labels : Array[Int],
+  labels : Array[Int32],
 ) -> Float {
   let batch = cache.logits.dim(0)
   let d_model = config.d_model
@@ -490,13 +490,13 @@ pub fn vit_sgd_update(params : VitParams, grads : VitGrads, lr : Float) -> Unit 
 /// Returns loss history (one value per epoch)
 pub fn vit_train(
   images : Tensor,
-  labels : Array[Int],
-  count : Int,
+  labels : Array[Int32],
+  count : Int32,
   config : VitConfig,
-  epochs : Int,
-  batch_size : Int,
+  epochs : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> Array[Float] {
   let params = vit_init_params(config, seed)
   let grads = vit_zero_grads(config)
@@ -507,7 +507,7 @@ pub fn vit_train(
     // Simple random batch selection
     let bs = if batch_size < count { batch_size } else { count }
     let batch_data = FixedArray::make(bs * img_dim, Float::from_int(0))
-    let batch_labels : Array[Int] = Array::make(bs, 0)
+    let batch_labels : Array[Int32] = Array::make(bs, 0)
     let ic = images.contiguous()
     for b = 0; b < bs; b = b + 1 {
       rng = rng * 1103515245 + 12345
@@ -540,13 +540,13 @@ pub fn vit_train(
 /// Returns (loss, accuracy) per epoch (averaged over batches)
 pub fn vit_train_with_eval(
   images : Tensor,
-  labels : Array[Int],
-  count : Int,
+  labels : Array[Int32],
+  count : Int32,
   config : VitConfig,
-  epochs : Int,
-  batch_size : Int,
+  epochs : Int32,
+  batch_size : Int32,
   lr : Float,
-  seed : Int,
+  seed : Int32,
 ) -> (VitParams, Array[(Float, Float)]) {
   let params = vit_init_params(config, seed)
   let grads = vit_zero_grads(config)
@@ -576,7 +576,7 @@ pub fn vit_train_with_eval(
         count - offset
       }
       let batch_data = FixedArray::make(bs * img_dim, Float::from_int(0))
-      let batch_labels : Array[Int] = Array::make(bs, 0)
+      let batch_labels : Array[Int32] = Array::make(bs, 0)
       for b = 0; b < bs; b = b + 1 {
         let idx = indices[offset + b]
         let src = idx * img_dim
